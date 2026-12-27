@@ -1,6 +1,7 @@
 """Cadenas con los productos en `__NEXT_DATA__`: Falabella y Tottus (formato «falabella») y Ripley (formato «ripley»).
 
-`listas`: páginas de categoría o búsqueda, con {n} si se pagina. `propios`: nombres con que vende la propia tienda.
+`listas`: páginas de categoría o búsqueda, con {n} si se pagina. `repaso` (texto por texto): cómo pedir la misma lista en
+otro orden; se usa si a la primera pasada le faltan productos. `revisaFicha`: productos cuya ficha desmintió a la lista. `propios`: nombres con que vende la propia tienda.
 El precio con la tarjeta de la tienda va aparte, en `tarjeta`: nunca es el precio.
 """
 import json
@@ -16,24 +17,38 @@ def leer(tienda, red):
     lee, vistos, sale = FORMATOS[tienda.get("formato", "falabella")], set(), []
     propios = {p.lower() for p in tienda.get("propios", [tienda["nombre"]])}
     for modelo in tienda["listas"]:
-        total, propias = None, set()
-        tope = tienda.get("maxPaginas", 20) if "{n}" in modelo else 1
-        for n in range(1, tope + 1):
-            ofertas, total, por_pagina = lee(_datos(red.texto(modelo.replace("{n}", str(n)))), tienda, propios)
-            for o in ofertas:  # los patrocinados salen también en su sitio normal
-                propias.add(o["id"])
-                if o["id"] not in vistos:
-                    vistos.add(o["id"])
-                    sale.append(o)
-            if not ofertas or n * por_pagina >= total:
+        propias, repaso = set(), tienda.get("repaso")
+        for pasada in [modelo, modelo.replace(*repaso)] if repaso else [modelo]:
+            total = _pasada(pasada, lee, tienda, red, propios, propias, vistos, sale)
+            if len(propias) >= total:
                 break
-        else:
-            if tope > 1:
-                red.avisa(f"se llegó al tope de {tope} páginas", incompleta=True)
-        # el orden de la búsqueda cambia mientras se pagina: si faltan, no se da nada por agotado
-        if tope > 1 and len(propias) < total * .98:
+        # el orden cambia mientras se pagina: si faltan, no se da nada por agotado
+        if "{n}" in modelo and len(propias) < total * .995:
             red.avisa(f"se vieron {len(propias)} de {total}", incompleta=True)
+    for o in sale:
+        if o["id"].split(":")[1] in tienda.get("revisaFicha", ()):
+            try:
+                if re.search(r'"isOutOfStock"\s*:\s*true', DATOS.search(red.texto(o["url"]))[1]):
+                    o["stock"] = "no"
+            except (ErrorRed, TypeError):
+                pass
     return sale
+
+
+def _pasada(modelo, lee, tienda, red, propios, propias, vistos, sale):
+    tope = tienda.get("maxPaginas", 20) if "{n}" in modelo else 1
+    for n in range(1, tope + 1):
+        ofertas, total, por_pagina = lee(red.texto(modelo.replace("{n}", str(n))), tienda, propios)
+        for o in ofertas:  # los patrocinados salen también en su sitio normal
+            propias.add(o["id"])
+            if o["id"] not in vistos:
+                vistos.add(o["id"])
+                sale.append(o)
+        if not ofertas or n * por_pagina >= total:
+            return total
+    if tope > 1:
+        red.avisa(f"se llegó al tope de {tope} páginas", incompleta=True)
+    return total
 
 
 def _datos(pagina):
@@ -50,8 +65,8 @@ def _numero(v):
     return re.sub(r"[^\d.]", "", v) if isinstance(v, str) else v
 
 
-def falabella(d, tienda, propios):
-    sale = []
+def falabella(pagina, tienda, propios):
+    d, sale = _datos(pagina), []
     for p in d["results"]:
         por_tipo = {x.get("type"): centimos(_numero((x.get("price") or [None])[0]), "PEN") for x in p.get("prices") or []}
         vendedor = p.get("sellerName")
@@ -63,17 +78,15 @@ def falabella(d, tienda, propios):
     return sale, pag["count"], pag["perPage"]
 
 
-def ripley(d, tienda, propios):
-    d, enlaces = d["findabilityProps"]["data"], {}
-    for g in (d.get("structuredData") or {}).get("@graph") or []:
-        for x in ((g.get("mainEntity") or {}).get("itemListElement") or []) if g.get("@type") == "CollectionPage" else []:
-            u = (x.get("item") or {}).get("url")
-            enlaces[str(u).rstrip("/").rsplit("/", 1)[-1].lower()] = u
+def ripley(pagina, tienda, propios):
+    d = _datos(pagina)["findabilityProps"]["data"]
+    # las direcciones de sus datos estructurados dan 404: valen los enlaces de la página, /<nombre>-<producto>
+    enlaces = {u.rsplit("-", 1)[-1].lower(): u for u in re.findall(r'\bhref="(/[^"?#]*-[A-Za-z0-9]+)["?#]', pagina)}
     sale = []
     for p in d["products"]:
         propio = p.get("seller") == "RIPLEY"
         sku, padre = str(p.get("sku")), str(p.get("parentProductID"))
-        url = enlaces.get(sku.lower()) or enlaces.get(padre.lower())
+        url = enlaces.get(padre.lower())
         moneda = p.get("currency") or "PEN"
         sale.append(oferta(tienda, padre, sku, p.get("name"), url, centimos(p.get("priceNumber"), moneda), moneda=moneda,
                            antes=centimos(p.get("masterPriceNumber"), moneda), tarjeta=centimos(p.get("ripleyPriceNumber"), moneda),

@@ -3,6 +3,14 @@
  "nota": "Se elige el primero cuya clave aparezca en el título. «sobres»: contenido supuesto solo para contrastar la cantidad que diga el título.",
  "tipos": [
   {
+   "id": "coleccion",
+   "es": "Colección",
+   "claves": [
+    "crafter",
+    "holder"
+   ]
+  },
+  {
    "id": "etb",
    "es": "Caja de Entrenador Élite",
    "claves": [
@@ -281,10 +289,26 @@
   "elegir"
  ],
  "delatanColeccion": [
+  "mythical",
   "erika",
   "larry",
-  "day"
+  "day",
+  "sticker",
+  "unova"
  ],
+ "asiaticos": {
+  "chino": "zh",
+  "china": "zh",
+  "chinese": "zh",
+  "coreano": "ko",
+  "coreana": "ko",
+  "korean": "ko",
+  "korea": "ko",
+  "corea": "ko",
+  "kor": "ko",
+  "portugues": "pt",
+  "portuguese": "pt"
+ },
  "mecanicas": [
   "ex",
   "v",

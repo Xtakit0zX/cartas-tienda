@@ -2,7 +2,7 @@
 from urllib.parse import quote
 
 from ..modelo import centimos, oferta
-from ..red import ErrorRed
+from ..red import Bloqueada, ErrorRed
 
 PASO, TOPE = 50, 2500
 
@@ -54,7 +54,46 @@ def _ofertas(p, tienda):
         # el vendedor va en el id: así no se mezclan en una misma serie precios de vendedores distintos
         yield oferta(tienda, p.get("productId"), i.get("itemId") if propio else f"{i.get('itemId')}-{vendedor}", nombre,
                      url + (f"?skuId={i.get('itemId')}" if len(items) > 1 else ""), precio, antes=centimos(o.get("ListPrice"), moneda), moneda=moneda,
-                     stock=None if not tienda.get("stockFiable", True) else "no" if agotado else "si",
+                     # el catálogo se equivoca con el stock de terceros: sin confirmar en el carrito, no se afirma
+                     stock=None if not tienda.get("stockFiable", True) else "no" if agotado else "si" if propio else None,
+                     sim=[str(i.get("itemId")), vendedor],
                      gtin=[i.get("ean")], img=((i.get("images") or [{}])[0] or {}).get("imageUrl"),
                      categorias=list(dict.fromkeys(categorias + [str(p.get("brand") or "")])),
                      vendedor=tienda["nombre"] if propio else s.get("sellerName"), tercero=not propio)
+
+
+def confirma(ofertas, tienda, red):
+    """Pregunta al simulador de envío del carrito (no crea pedidos) por el stock y la entrega de cada oferta.
+
+    Una petición por artículo: juntos, VTEX reparte el envío. Se prueba zona por zona hasta ver entrega a domicilio.
+    Devuelve {id: {"stock", "entrega"}} de lo que se pudo preguntar. Si robots.txt no permite la ruta, no se pregunta nada.
+    """
+    regla, sale = tienda["simula"], {}
+    url = f"{tienda['url'].rstrip('/')}/api/checkout/pub/orderForms/simulation?sc={regla.get('canal', 1)}"
+    for o in ofertas:
+        try:
+            sale[o["id"]] = _simula(url, *o["sim"], regla["zonas"], red)
+        except Bloqueada as e:
+            red.avisa(f"no se pudo confirmar el stock: {e}")
+            break
+        except (ErrorRed, AttributeError, TypeError, KeyError):
+            red.avisa("alguna simulación falló: ese stock queda sin confirmar")
+    return sale
+
+
+def _simula(url, articulo, vendedor, zonas, red):
+    hay = recojo = otra_razon = False
+    for z in zonas:
+        d = red.consulta(url, {"items": [{"id": articulo, "quantity": 1, "seller": vendedor}], "country": "PER", "postalCode": z})
+        estado = next((i.get("availability") for i in d.get("items") or []), "withoutStock")  # si no lo devuelve, no se puede comprar
+        if estado == "withoutStock":
+            continue
+        if estado != "available":  # p. ej. «cannotBeDelivered»: en esa zona no, pero no prueba que esté agotado
+            otra_razon = True
+            continue
+        hay = True
+        canales = {s.get("deliveryChannel") for i in d.get("logisticsInfo") or [] for s in i.get("slas") or []}
+        if "delivery" in canales:
+            return {"stock": "si", "entrega": None}
+        recojo = recojo or "pickup-in-point" in canales
+    return {"stock": "si" if hay else None if otra_razon else "no", "entrega": "recojo" if recojo else None}

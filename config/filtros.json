@@ -9,7 +9,11 @@
   "pokebola",
   "poke ball",
   "coleccion erika",
-  "coleccion larry"
+  "coleccion larry",
+  "carddex",
+  "first partner",
+  "primer companero",
+  "tech sticker"
  ],
  "otrosJuegos": [
   "shiny infinity",
@@ -52,6 +56,14 @@
   "futbol"
  ],
  "nunca": [
+  "pendant",
+  "colgante",
+  "quicksand",
+  "cartas surtidas",
+  "sobres pokemon tcg al azar",
+  "badge set",
+  "promo art",
+  "sorpresa pokemon peluche",
   "ultra pro",
   "gamegenic",
   "dragon shield",
@@ -117,6 +129,7 @@
   "energy cards"
  ],
  "compuestos": [
+  "30th celebration binder",
   "binder collection",
   "figure collection",
   "premium figure collection",
@@ -283,6 +296,9 @@
   "globos",
   "torta",
   "cumpleanos",
+  "porta deck",
+  "folder",
+  "damage counter",
   "sticker",
   "stickers",
   "poster",

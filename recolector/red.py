@@ -112,23 +112,29 @@ class Red:
         self._abre = urllib.request.build_opener(_SinSaltos()).open
 
     # --- lo que usan los adaptadores y el maestro ---
-    def bytes(self, url, cabeceras=None):
+    def bytes(self, url, cabeceras=None, cuerpo=None):
         for _ in range(6):
             self._comprueba(url)
             r = Robots() if url.startswith(PARA_PROGRAMAS) else self._robots(url)
             if not r.permite(url):
                 raise Bloqueada("robots.txt no lo permite")
-            cuerpo, salto = self._intenta(url, cabeceras, r.espera)
+            trozo, salto = self._intenta(url, cabeceras, r.espera, *([] if cuerpo is None else [cuerpo]))
             if not salto:
-                return cuerpo
+                return trozo
+            if cuerpo is not None:
+                raise ErrorRed("redirección inesperada")
             url = urljoin(url, salto)
         raise ErrorRed("demasiadas redirecciones")
 
     def texto(self, url, cabeceras=None):
         return self.bytes(url, cabeceras).decode("utf-8", "replace")
 
-    def json(self, url, cabeceras=None):
-        b = self.bytes(url, {"Accept": "application/json", **(cabeceras or {})})
+    def consulta(self, url, datos):
+        """Pregunta con cuerpo JSON (POST). Solo para consultas que no crean ni cambian nada en la tienda."""
+        return self.json(url, {"Content-Type": "application/json"}, json.dumps(datos, sort_keys=True).encode())
+
+    def json(self, url, cabeceras=None, cuerpo=None):
+        b = self.bytes(url, {"Accept": "application/json", **(cabeceras or {})}, cuerpo)
         try:
             return json.loads(b)
         except (ValueError, RecursionError):
@@ -186,14 +192,14 @@ class Red:
         if self.fin is not None and time.monotonic() + segundos >= self.fin:
             raise SinPlazo("se agotó el tiempo de la tienda")
 
-    def _intenta(self, url, cabeceras, espera):
+    def _intenta(self, url, cabeceras, espera, datos=None):
         error = None
         for vez in range(self.reintentos + 1):
             self._turno(anfitrion(url), espera)
             self.peticiones += 1
             pausa = None
             try:
-                return self._una(url, cabeceras)
+                return self._una(url, cabeceras, datos)
             except (Bloqueada, NoExiste, SinPlazo):
                 raise
             except _Espera as e:
@@ -208,12 +214,12 @@ class Red:
                 time.sleep(pausa)
         raise error
 
-    def _una(self, url, cabeceras):
+    def _una(self, url, cabeceras, datos=None):
         """(contenido, None) o (b"", destino de la redirección)."""
         c = {"User-Agent": AGENTE, "Accept": "*/*", "Accept-Encoding": "gzip",
              "Accept-Language": "es-PE,es;q=0.9,en;q=0.5", **(cabeceras or {})}
         limite = 30.0 if self.fin is None else max(1.0, min(30.0, self.fin - time.monotonic()))
-        peticion = urllib.request.Request(quote(url, safe="%/:=&?~#+!$,;'@()*[]"), headers=c)
+        peticion = urllib.request.Request(quote(url, safe="%/:=&?~#+!$,;'@()*[]"), data=datos, headers=c)
         try:
             with self._abre(peticion, timeout=limite) as r:
                 for g in r.headers.get_all("Set-Cookie") or []:  # solo se miran; nunca se devuelven
@@ -272,9 +278,9 @@ class RedGrabada(Red):
     def _robots(self, url):
         return Robots()
 
-    def _intenta(self, url, cabeceras, espera):
+    def _intenta(self, url, cabeceras, espera, datos=None):
         self.peticiones += 1
-        a = self.indice.get(url)
+        a = self.indice.get(url if datos is None else f"{url} {datos.decode()}")
         if a is None:
             raise NoExiste("sin muestra grabada")
         if isinstance(a, int):

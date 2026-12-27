@@ -5,7 +5,7 @@ from html import unescape
 from urllib.parse import quote
 
 from ..modelo import centimos, oferta
-from ..red import ErrorRed
+from ..red import ErrorRed, NoExiste
 
 IDIOMAS = {"ingles": "en", "inglés": "en", "español": "es", "espanol": "es", "japonés": "ja", "japones": "ja", "na": None, "": None}
 
@@ -82,23 +82,52 @@ def levelup(tienda, red):
     red.avisa("quedaron páginas sin leer", incompleta=True)
 
 
+BANDERAS = {"EN": "en", "SP": "es", "LA": "es", "ES": "es", "JP": "ja"}
+
+
 def binder(tienda, red):
-    """Mercado entre vendedores: se publica el más barato de cada producto y se dice cuántos lo venden."""
-    base, vistos, total = tienda["url"].rstrip("/"), set(), 0
+    """Mercado entre vendedores. La lista solo da el precio más bajo, sea del idioma que sea: se lee cada ficha.
+
+    Sale una oferta por idioma, con el más barato y cuántos lo venden. No se guarda el nombre de nadie.
+    """
+    base, vistos, total = tienda["url"].rstrip("/"), {}, 0
     for n in range(1, tienda.get("maxPaginas", 20) + 1):
         pagina = red.texto(base + tienda["consulta"].replace("{n}", str(n)))
         total = int(_uno(r"(\d+)(?:<!-- -->)?\s*productos? disponibles?", pagina) or total)
-        tarjetas = re.findall(r'<a\b[^>]*href="/pokemon/sealed/([a-z0-9-]{20,40})"[^>]*>(.*?)</a>', pagina, re.S)
-        if not {i for i, _ in tarjetas} - vistos:
+        nuevas = {i: t for i, t in re.findall(r'<a\b[^>]*href="/pokemon/sealed/([a-z0-9-]{20,40})"[^>]*>(.*?)</a>', pagina, re.S) if i not in vistos}
+        if not nuevas:
             break
-        vistos |= {i for i, _ in tarjetas}
-        for i, t in tarjetas:
-            v = int(_uno(r">(\d+)(?:<!-- -->)?\s*vendedor", t) or 1)
-            yield oferta(tienda, i, 0, _uno(r'<img[^>]*\balt="([^"]*)"', t), f"{base}/pokemon/sealed/{i}", _soles(re.sub(r"<[^>]*>", " ", t)),
-                         stock="si", tercero=True, vendedor="un vendedor particular o tienda" if v == 1 else f"el más barato de {v} vendedores",
-                         img=_uno(r'<img[^>]*\bsrc="([^"]+)"', t), categorias=["Pokémon"])
+        vistos.update(nuevas)
     if len(vistos) < total:
         red.avisa(f"se vieron {len(vistos)} de {total}", incompleta=True)
+    for i, t in vistos.items():
+        url = f"{base}/pokemon/sealed/{i}"
+        try:
+            ventas = _ventas(red.texto(url))
+        except NoExiste:
+            continue
+        if not ventas:
+            red.avisa("hay fichas sin vendedores legibles", incompleta=True)
+        for idioma, precios in ventas.items():
+            v = len(precios)
+            yield oferta(tienda, i, idioma or "sin", _uno(r'<img[^>]*\balt="([^"]*)"', t), url, min(precios), stock="si", idioma=idioma,
+                         tercero=True, vendedor="un vendedor particular o tienda" if v == 1 else f"el más barato de {v} vendedores",
+                         img=_uno(r'<img[^>]*\bsrc="([^"]+)"', t), categorias=["Pokémon"])
+
+
+def _ventas(pagina):
+    """{idioma o None: [precio de cada vendedor]}. Cada venta sale dos veces (móvil y escritorio)."""
+    tabla = re.sub(r"<script.*?</script>", "", pagina, flags=re.S).partition("Todos los vendedores")[2]
+    filas = re.split(r'<a\b[^>]*href="/seller/', tabla)[1:]
+    if len(filas) % 2:
+        return {}
+    ventas = {}
+    for movil, escritorio in zip(filas[::2], filas[1::2]):
+        dos = [(_soles(re.sub(r"<[^>]*>", " ", f)), _uno(r'\bclass="fi [^>]*aria-label="([^"]*)"', f)) for f in (movil, escritorio)]
+        if dos[0] != dos[1] or not dos[0][0]:
+            return {}
+        ventas.setdefault(None if not dos[0][1] else BANDERAS.get(dos[0][1], "otro"), []).append(dos[0][0])
+    return ventas
 
 
 FORMATOS = {"beyond": beyond, "rocket": rocket, "levelup": levelup, "binder": binder}

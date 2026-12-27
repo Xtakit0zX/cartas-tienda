@@ -56,7 +56,8 @@ def _sellado(p):
     if not _ENVASE.search(nombre):
         return None
     una = not re.search(r"\b(?:case|display|carton|set of)\b", nombre, re.I)
-    return [int(p["productId"]), nombre, upc, sobres_de(datos.get("CardText")) if una else None]
+    sale = str((p.get("presaleInfo") or {}).get("releasedOn") or "")[:10]
+    return [int(p["productId"]), nombre, upc, sobres_de(datos.get("CardText")) if una else None, sale if re.fullmatch(r"\d{4}-\d\d-\d\d", sale) else None]
 
 
 def nombre_set(nombre):
@@ -70,7 +71,7 @@ def nombre_set(nombre):
 
 
 class Maestro:
-    """grupos: {id: {cat, nombre, abr, dia, mod, p: [[producto, nombre, [gtin], sobres], …]}}"""
+    """grupos: {id: {cat, nombre, abr, dia, mod, p: [[producto, nombre, [gtin], sobres, salida], …]}}"""
 
     def __init__(self, datos, red=None, ruta=None):
         self.datos, self.red, self.ruta, self.avisos = datos, red, ruta, []

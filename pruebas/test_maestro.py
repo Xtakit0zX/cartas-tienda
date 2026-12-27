@@ -58,7 +58,7 @@ class Maestro(unittest.TestCase):
 
     def test_guarda_solo_lo_sellado(self):
         m = self.carga()
-        self.assertEqual(m.grupos["10"]["p"], [[1, "Prismatic Evolutions Elite Trainer Box", ["00196214105133"], 9]])
+        self.assertEqual(m.grupos["10"]["p"], [[1, "Prismatic Evolutions Elite Trainer Box", ["00196214105133"], 9, None]])
         self.assertEqual(m.set_de("10"), ("sv08.5", "Evoluciones Prismáticas"))
         self.assertEqual(m.avisos_carga, [])
 

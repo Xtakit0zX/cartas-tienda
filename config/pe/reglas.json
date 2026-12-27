@@ -3,7 +3,7 @@
  "nota": "Importes en céntimos de sol. Cada tarifa lleva su fuente y la fecha en que se revisó. Zonas en ubigeo por prefijo: gana la más larga. Si ninguna cubre el lugar, la tienda no tiene tarifa comprobada allí.",
  "envios": {
   "plazavea": {
-   "origen": "tienda",
+   "origen": "estimado",
    "fuente": "https://www.plazavea.com.pe/",
    "revisado": "2026-12-27",
    "moneda": "PEN",
@@ -11,16 +11,32 @@
     {
      "zona": [
       "150101",
-      "150122"
+      "150122",
+      "150132",
+      "070101"
      ],
-     "precio": 690
+     "precio": 990,
+     "precioMin": 690
     },
     {
      "zona": [
       "040101",
       "080101"
      ],
+     "precio": 1090,
+     "precioMin": 990
+    },
+    {
+     "zona": [
+      "130101"
+     ],
      "precio": 990
+    },
+    {
+     "zona": [
+      "160101"
+     ],
+     "precio": 2590
     }
    ],
    "gratisDesde": null,
@@ -29,7 +45,7 @@
     "0401",
     "0801"
    ],
-   "nota": "Simulación de su propio carrito (26 y 27 de diciembre de 2026) en Miraflores, Cercado de Lima, Arequipa y Cusco. En otros lugares no se ha comprobado. A Iquitos no entrega."
+   "nota": "Simulación de su propio carrito (27 de diciembre de 2026) en Miraflores, Cercado de Lima, San Juan de Lurigancho, Callao, Arequipa, Cusco, Trujillo e Iquitos. En otros lugares no se ha comprobado. Cambia según el artículo y el vendedor: «precio» es el más alto visto y «precioMin» el más bajo. A Iquitos solo entregan algunos vendedores. Parte de los artículos es solo para recoger en tienda: esas ofertas lo indican."
   },
   "oechsle": {
    "origen": "tienda",
@@ -72,7 +88,9 @@
     {
      "zona": [
       "150101",
-      "150122"
+      "150122",
+      "150132",
+      "070101"
      ],
      "precio": 690
     },
@@ -98,7 +116,7 @@
     "0401",
     "0801"
    ],
-   "nota": "Simulación de su propio carrito (26 y 27 de diciembre de 2026) en Miraflores, Cercado de Lima, Arequipa y Cusco. En otros lugares no se ha comprobado. Cambia según el vendedor: «precio» es el más alto visto y «precioMin» el más bajo. A Iquitos algunos vendedores no entregan."
+   "nota": "Simulación de su propio carrito (26 y 27 de diciembre de 2026) en Miraflores, Cercado de Lima, San Juan de Lurigancho, Callao, Arequipa, Cusco e Iquitos. En otros lugares no se ha comprobado. Cambia según el vendedor: «precio» es el más alto visto y «precioMin» el más bajo. Fuera de Lima entregan solo algunos vendedores. Hay artículos solo para recoger en tienda: esas ofertas lo indican."
   },
   "metro": {
    "origen": "estimado",
@@ -111,46 +129,19 @@
       "150101"
      ],
      "precio": 790
+    },
+    {
+     "zona": [
+      "070101"
+     ],
+     "precio": 1200
     }
    ],
    "gratisDesde": null,
    "recojo": [
     "1501"
    ],
-   "nota": "Simulación de su propio carrito (26 y 27 de diciembre de 2026) en Miraflores, Cercado de Lima, Arequipa y Cusco. En otros lugares no se ha comprobado. Solo entregó en el Cercado de Lima: no en Miraflores, San Borja, Arequipa ni Cusco. Por eso, para la provincia de Lima, es orientativo."
-  },
-  "shopstar": {
-   "origen": "estimado",
-   "fuente": "https://www.shopstar.pe/",
-   "revisado": "2026-12-27",
-   "moneda": "PEN",
-   "reglas": [
-    {
-     "zona": [
-      "150101",
-      "150122"
-     ],
-     "precio": 1378,
-     "precioMin": 886
-    },
-    {
-     "zona": [
-      "040101"
-     ],
-     "precio": 2643,
-     "precioMin": 1690
-    },
-    {
-     "zona": [
-      "080101"
-     ],
-     "precio": 3857,
-     "precioMin": 2445
-    }
-   ],
-   "gratisDesde": null,
-   "recojo": [],
-   "nota": "Simulación de su propio carrito (26 y 27 de diciembre de 2026) en Miraflores, Cercado de Lima, Arequipa y Cusco. En otros lugares no se ha comprobado. Cambia según el vendedor: «precio» es el más alto de dos vendedores y «precioMin» el más bajo."
+   "nota": "Simulación de su propio carrito (26 y 27 de diciembre de 2026). Reparto muy limitado: solo entregó en el Cercado de Lima y el Callao; no en Miraflores, San Borja, San Juan de Lurigancho, Arequipa ni Cusco. En otros lugares no se ha comprobado."
   },
   "supermegapop": {
    "origen": "tienda",
@@ -248,6 +239,47 @@
    "gratisDesde": null,
    "recojo": [],
    "nota": "Provincias, hasta 5 kg. Anuncia envío gratis desde S/ 179 como promoción: no se aplica porque puede haber terminado."
+  },
+  "wong": {
+   "origen": "estimado",
+   "fuente": "https://www.wong.pe/",
+   "revisado": "2026-12-27",
+   "moneda": "PEN",
+   "reglas": [
+    {
+     "zona": [
+      "150122",
+      "150130"
+     ],
+     "precio": 990
+    },
+    {
+     "zona": [
+      "070101"
+     ],
+     "precio": 1200
+    }
+   ],
+   "gratisDesde": null,
+   "recojo": [],
+   "nota": "Simulación de su propio carrito (27 de diciembre de 2026) en Miraflores, San Borja y Callao. Cada artículo se vende solo en algunos distritos. En otros lugares no se ha comprobado."
+  },
+  "pokeaventura": {
+   "origen": "estimado",
+   "fuente": "https://pokeaventura.com/producto/30-aniversario-pikachu-blind-box-chino/",
+   "revisado": "2026-12-27",
+   "moneda": "PEN",
+   "reglas": [
+    {
+     "zona": [
+      "1501"
+     ],
+     "precio": 1000
+    }
+   ],
+   "gratisDesde": 100000,
+   "recojo": [],
+   "nota": "Lo dicen sus fichas de producto; alguna añade que el envío se cotiza aparte. A provincias envía por Shalom y no publica el monto."
   }
  },
  "estimado": {
@@ -383,6 +415,10 @@
    "phantom": [
     "Por lo general no supera S/ 25 en Lima ni S/ 120 en provincias",
     "https://phantom.pe/preguntas-frecuentes"
+   ],
+   "sevenfiguarts": [
+    "Gratis desde S/ 499 solo en Lima y Callao; no publica el resto",
+    "https://sevenfiguarts.com.pe/envios-terminos-y-condiciones/"
    ]
   }
  }

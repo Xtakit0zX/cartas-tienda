@@ -133,6 +133,8 @@ def validar(o, tienda):
     """Devuelve (oferta limpia, None) o (None, motivo)."""
     if not isinstance(o, dict) or not ID_OFERTA.match(str(o.get("id", ""))) or o.get("tienda") != tienda["id"]:
         return None, "identificador"
+    if str(o["id"]).split(":")[1] in tienda.get("omite", ()):
+        return None, "omitida en la configuración"
     de_red = o.get("origen") == "red"
     titulo = limpio(o.get("titulo"))
     if len(titulo) < 3:
@@ -154,8 +156,11 @@ def validar(o, tienda):
     tarjeta = o.get("tarjeta")
     if not isinstance(tarjeta, int) or isinstance(tarjeta, bool) or precio is None or not 0 < tarjeta < precio:
         tarjeta = None
+    stock = o.get("stock") if o.get("stock") in STOCKS else None
+    if tienda.get("aPedido") and stock != "no":  # la trae cuando se la compran: se puede pagar, pero no la tiene
+        stock = "preventa"
     v = dict(o, tarjeta=tarjeta, tercero=bool(o.get("tercero")), titulo=titulo, url=url, precio=precio, antes=antes,
-             stock=o.get("stock") if o.get("stock") in STOCKS else None,
+             stock=stock,
              idioma=o.get("idioma") if o.get("idioma") in IDIOMAS else None,
              gtin=gtin_limpio(o.get("gtin")), img=enlace(o.get("img"), tienda["url"]),
              categorias=[c for c in (limpio(c, MAX_CATEGORIA) for c in [*tienda.get("categorias", []), *(o.get("categorias") or [])][:MAX_CATEGORIAS]) if c],

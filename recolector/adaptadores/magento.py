@@ -69,5 +69,5 @@ def ficha(pagina, url, tienda):
     foto = metas.get("og:image")
     ref = _uno(r'data-product-id="(\d+)"', pagina) or re.sub(r"\.html$", "", url.rstrip("/").rsplit("/", 1)[-1])
     return [oferta(tienda, ref, 0, metas.get("og:title"), url, precio, antes=_precio("oldPrice", pagina, moneda), moneda=moneda,
-                   stock="si" if hay else "no" if re.search("agotado", pagina, re.I) else None, img=foto, gtin=_gtin(foto),
+                   stock="si" if hay else "no" if re.search(r'agotado|class="product-without-stock"', pagina, re.I) else None, img=foto, gtin=_gtin(foto),
                    categorias=tienda.get("categorias", []))]

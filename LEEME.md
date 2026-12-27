@@ -53,7 +53,9 @@ Agrega un renglón en `config/pe/tiendas.json`:
 | `manual` | Precios revisados a mano | entradas en `ofertas-manuales.json` |
 
 Otros ajustes: `pausaMs`, `maxPaginas`, `maxFichas`, `plazoSeg`, `sinAntes` (su precio anterior no es de fiar),
-`stockFiable: false`,
+`stockFiable: false`, `simula` (VTEX: confirma stock y entrega en el simulador del carrito, si robots.txt lo permite),
+`aPedido: true` (importa cuando se le compra: lo disponible sale como preventa),
+`vendeComo` (nombres con que la tienda vende dentro de las cadenas, para no contarla dos veces), `repaso`, `omite` (productos que no se publican), `idsViejos` (ofertas con un id que ya no se usa: salen del catálogo, no del historial),
 `categorias` (para tiendas que solo venden Pokémon y no lo dicen en el título), `sinImpuesto: 0.18` (publica el precio sin IGV), `propios` (nombres con que vende la propia
 tienda; el resto son terceros), `grupo` (cadenas que se revenden entre sí) y `activa: false` (apagarla).
 `lugar` es el ubigeo. `envio` es la clave de su tarifa en `config/pe/reglas.json`, o `null`. Cuidado al cambiar un `id`: su historial empieza de cero.

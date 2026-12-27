@@ -6,6 +6,7 @@ Códigos de salida: 0 bien; 1 error del programa o de la configuración (no se e
 import argparse
 import json
 import os
+import re
 import shutil
 import sys
 import tempfile
@@ -15,7 +16,7 @@ from datetime import datetime, timezone
 from pathlib import Path
 
 from . import emparejar, maestro
-from .adaptadores import ADAPTADORES
+from .adaptadores import ADAPTADORES, vtex
 from .historial import DIAS_OCULTA, DIAS_RETIRO, anota, anota_dia
 from .modelo import a_dia, de_dia, dominios, hoy_en, limpio, revisar_tiendas, validar
 from .publicar import escribe, historiales, oferta_publica, publica, sin_repetir, tienda_publica
@@ -61,6 +62,15 @@ def lee_tienda(t, hace_red):
         r.update(avisos=[limpio(a, 160) for a in red.avisos], completa=red.completa, peticiones=red.peticiones)
     r["segundos"] = time.monotonic() - inicio
     return r
+
+
+def confirma(par, hace_red):
+    t, ofertas = par
+    red = hace_red(t)
+    try:
+        return vtex.confirma(ofertas, t, red), [limpio(a, 160) for a in dict.fromkeys(red.avisos)]
+    except Exception as e:  # como al leer: una tienda no debe tumbar la corrida
+        return {}, [f"no se pudo confirmar el stock ({type(e).__name__})"]
 
 
 def juzga(r, antes, hoy):
@@ -111,14 +121,16 @@ def corre_pais(pais, datos, config, estado, solo, hace_red, red_maestro, hoy, di
     guardadas = lee(estado / pais / "ofertas.json", {"ofertas": {}})["ofertas"]
     historia = lee(estado / pais / "historial.json", {"formato": 1, "lecturas": {}, "ofertas": {}})
 
-    porleer = [t for t in todas if t["adaptador"] not in SIN_LECTURA and (solo is None or t["id"] == solo)]
-    if solo and not any(t["id"] == solo for t in todas):
-        raise SystemExit(f"No hay ninguna tienda activa con el id «{solo}»")
+    porleer = [t for t in todas if t["adaptador"] not in SIN_LECTURA and (solo is None or t["id"] in solo)]
+    if falta := set(solo or ()) - {t["id"] for t in todas}:
+        raise SystemExit(f"No hay ninguna tienda activa con el id «{', '.join(sorted(falta))}»")
     with ThreadPoolExecutor(max_workers=16) as grupo:
         lecturas = list(grupo.map(lambda t: lee_tienda(t, hace_red), porleer))
 
-    propias = {t["id"] for t in todas}
-    ofertas = {i: o for i, o in guardadas.items() if o["tienda"] in propias}
+    # lo que ya no se lee sale del catálogo, pero su historial se conserva en historial.json
+    propias = {t["id"]: t.get("idsViejos") for t in todas if t["adaptador"] != "enlace"}
+    ofertas = {i: o for i, o in guardadas.items() if o["tienda"] in propias
+               and not (propias[o["tienda"]] and re.search(propias[o["tienda"]], i))}
     buenas, filas = {}, []
     for t, r in zip(porleer, lecturas):
         s, bien = juzga(r, tiendas_salud[t["id"]], hoy)
@@ -142,12 +154,24 @@ def corre_pais(pais, datos, config, estado, solo, hace_red, red_maestro, hoy, di
     finales, cuantas = [], {}
     for x in resueltas:
         o = por_id[x["id"]]
-        finales.append({**o, "p": x["p"], "t": o["tienda"], "idioma": x.get("idioma"),
+        finales.append({**o, "p": x["p"], "t": o["tienda"], "idioma": None if o.get("idiomaDudoso") else x.get("idioma"),
                         "cert": x.get("cert", "media"), "visto": o.get("visto") or o.get("publicado") or str(hoy)})
         cuantas[o["tienda"]] = cuantas.get(o["tienda"], 0) + 1
     finales.sort(key=lambda o: o["id"])
     usados = {o["p"] for o in finales}
     productos = sorted((p for p in productos if p["id"] in usados), key=lambda p: p["id"])
+
+    por_confirmar = [(t, [o for o in finales if o["t"] == t["id"] and o["visto"] == str(hoy) and o.get("sim") and o["stock"] != "no"])
+                     for t in todas if t.get("simula") and t["id"] in buenas]
+    with ThreadPoolExecutor(max_workers=8) as grupo:
+        for (t, suyas), (nuevas, avisos) in zip(por_confirmar, grupo.map(lambda x: confirma(x, hace_red), por_confirmar)):
+            for o in suyas:
+                for destino in (o, ofertas[o["id"]]):
+                    destino.update(nuevas.get(o["id"], {}))
+            tiendas_salud[t["id"]].setdefault("avisos", []).extend(avisos)
+            si, no = (sum(x["stock"] == s for x in nuevas.values()) for s in ("si", "no"))
+            dice(f"{t['id']}: {len(nuevas)} de {len(suyas)} confirmadas en el carrito: {si} con stock, {no} sin stock, "
+                 f"{sum(x['entrega'] == 'recojo' for x in nuevas.values())} solo con recojo")
 
     # historial: solo de tiendas bien leídas hoy, y solo de lo que se vio hoy
     dia = a_dia(hoy)
@@ -196,7 +220,7 @@ def resumen(filas, cuantas, dice):
 
 def principal(argumentos=None):
     a = argparse.ArgumentParser(prog="recolector", description="Lee precios de tiendas y genera los archivos de /v1/.")
-    a.add_argument("--tienda", metavar="X", help="lee solo esa tienda")
+    a.add_argument("--tienda", metavar="X", help="lee solo esa tienda, o varias separadas por comas")
     a.add_argument("--salida", metavar="DIR", type=Path, help="carpeta de prueba: no toca estado/ ni publico/ del proyecto")
     a.add_argument("--sin-red", action="store_true", help="usa las respuestas grabadas de pruebas/muestras")
     a = a.parse_args(argumentos)
@@ -222,7 +246,7 @@ def principal(argumentos=None):
         red_maestro = Red(plazo=1800)
 
     ahora = datetime.now(timezone.utc)
-    hechos = [corre_pais(i, d, config, estado, a.tienda, hace_red, red_maestro, hoy_en(d["zona"], ahora), dice)
+    hechos = [corre_pais(i, d, config, estado, a.tienda.split(",") if a.tienda else None, hace_red, red_maestro, hoy_en(d["zona"], ahora), dice)
               for i, d in lee(config / "paises.json").items()]
     listo = all(h["publica"] for h in hechos)
     if listo:  # primero se publica: si algo no cuadra, el estado anterior queda intacto

@@ -72,7 +72,7 @@ class Adaptadores(unittest.TestCase):
     def test_ripley(self):
         o, _, _ = lee(None, adaptador="nextdata", formato="ripley", nombre="Ripley", url="https://ripley.example", listas=["https://ripley.example/juegos?page={n}"])
         self.assertEqual([(x["precio"], x["antes"], x["tarjeta"], x["tercero"], x["url"]) for x in o],
-                         [(7990, None, 6390, False, "https://ripley.example/juegos/100"), (29900, 35000, None, True, "https://ripley.example/juegos/200")])
+                         [(7990, None, 6390, False, "https://ripley.example/tcg-tripack-ingles-100p"), (29900, 35000, None, True, "https://ripley.example/tcg-etb-200p")])
 
     def test_cadena_que_cambia_de_forma(self):
         with self.assertRaises(ErrorRed):
@@ -93,9 +93,83 @@ class Adaptadores(unittest.TestCase):
         o = una("levelup", "https://lev.example", "/t?p={n}")[0]
         self.assertEqual([(x["precio"], x["antes"], x["idioma"], x["stock"], x["url"]) for x in o], [(122000, 125000, "en", "si", "https://lev.example/producto?id=20")])
         o, _, r = una("binder", "https://bin.example", "/s?{n}")
-        self.assertEqual((o[0]["precio"], o[0]["tercero"], o[0]["vendedor"], r.completa), (19000, True, "el más barato de 3 vendedores", False))
+        uno = "un vendedor particular o tienda"
+        self.assertEqual({x["id"].split(":")[2]: (x["idioma"], x["precio"], x["vendedor"]) for x in o},
+                         {"es": ("es", 119000, uno), "en": ("en", 20000, "el más barato de 2 vendedores"), "sin": (None, 15000, uno), "otro": ("otro", 9000, uno)})
+        self.assertTrue(all(x["tercero"] for x in o) and not r.completa and "Persona" not in json.dumps(o))
         o = una("rocket", "https://roc.example")[0][0]
         self.assertEqual((o["precio"], o["stock"]), (20000, "no"))
+
+    def test_segunda_pasada_en_otro_orden(self):
+        t = dict(adaptador="nextdata", url="https://www.fala.example", listas=["https://www.fala.example/o?asc&page={n}"], propios=["Falabella"])
+        self.assertFalse(lee(None, **t)[2].completa)
+        o, _, r = lee(None, **t, repaso=["asc", "desc"], revisaFicha=["3"])
+        self.assertEqual({x["id"]: x["stock"] for x in o}, {"x:1:1": None, "x:2:2": None, "x:3:3": "no"})
+        self.assertTrue(r.completa)
+
+    def test_magento_sin_stock(self):
+        from recolector.adaptadores.magento import ficha
+        pagina = (M / "magento-ficha.html").read_text("utf-8").replace("product-addtocart-button", "x")
+        self.assertIsNone(ficha(pagina, "https://mag.example/f.html", {"id": "x"})[0]["stock"])
+        self.assertEqual(ficha(pagina + '<div class="product-without-stock">', "https://mag.example/f.html", {"id": "x"})[0]["stock"], "no")
+
+    def test_idioma_de_la_descripcion(self):
+        from recolector.adaptadores.woo import _idioma
+        def i(titulo, texto, variante=False):
+            return _idioma(titulo, {"description": texto}, {}, variante)
+        self.assertEqual(i("ETB 151", "<p>100% ORIGINAL</p><p>IDIOMA : INGL&Eacute;S</p>"), ("en", False))
+        self.assertEqual(i("ETB 151", "Idioma español"), ("es", False))
+        self.assertEqual(i("ETB 151", "Idioma: Chino (simplificado)"), ("otro", False))
+        self.assertEqual(i("ETB 151", "Idioma: inglés o español"), (None, False))
+        self.assertEqual(i("ETB 151", "Idioma: Chino. Las cartas están en idioma español"), (None, False))
+        self.assertEqual(i("ETB 151", "Trae un manual en español y un idioma universal"), (None, False))
+        self.assertEqual(i("ETB 151 español", "Idioma: inglés"), (None, True))
+        self.assertEqual(i("ETB 151 Español", "Idioma: español"), (None, False))
+        self.assertEqual(i("ETB 151 - Español", "Idioma: inglés", True), (None, False))
+
+    def test_simulador_del_carrito(self):
+        from recolector.adaptadores import vtex
+        def resp(estado, *canales):
+            return {"items": [{"availability": estado}], "logisticsInfo": [{"slas": [{"deliveryChannel": c} for c in canales]}]}
+        casos = {"casa": [resp("cannotBeDelivered"), resp("available", "pickup-in-point", "delivery")], "recojo": [resp("available", "pickup-in-point")] * 2,
+                 "nada": [resp("withoutStock"), {"items": []}], "nose": [resp("withoutStock"), resp("cannotBeDelivered")]}
+        pedidas = []
+
+        class R(Red):
+            def consulta(self, url, datos):
+                pedidas.append(url)
+                return casos[datos["items"][0]["id"]][int(datos["postalCode"])]
+        t = {"url": "https://v.example", "simula": {"canal": 70, "zonas": ["0", "1"]}}
+        sale = vtex.confirma([{"id": k, "sim": [k, "1"]} for k in casos], t, R())
+        self.assertEqual({k: (v["stock"], v["entrega"]) for k, v in sale.items()},
+                         {"casa": ("si", None), "recojo": ("si", "recojo"), "nada": ("no", None), "nose": (None, None)})
+        self.assertTrue(all(u.endswith("simulation?sc=70") for u in pedidas))
+
+    def test_no_se_simula_donde_robots_lo_prohibe(self):
+        from recolector.adaptadores import vtex
+        reglas = "User-agent: *\nDisallow: */checkout/\nDisallow: */search/\nDisallow: *?map=\nAllow: /p"
+
+        class R(Red):
+            def _robots(self, url):
+                return Robots(reglas)
+
+            def _intenta(self, *a):
+                raise AssertionError("no debía salir")
+        r = R()
+        self.assertEqual(vtex.confirma([{"id": "a", "sim": ["1", "1"]}] * 3, {"url": "https://v.example", "simula": {"zonas": ["1"]}}, r), {})
+        self.assertEqual(len(r.avisos), 1)
+        # la consulta de catálogo que sí se usa no cae bajo ninguna de esas reglas
+        self.assertTrue(Robots(reglas).permite("https://v.example/api/catalog_system/pub/products/search?ft=pokemon&_from=0&_to=49"))
+
+    def test_stock_de_terceros_no_se_afirma(self):
+        o = lee("muestra-vtex")[0]
+        self.assertTrue(any(x["tercero"] for x in o))
+        self.assertTrue(all(x["stock"] != "si" for x in o if x["tercero"]))
+
+    def test_tienda_que_trae_a_pedido(self):
+        antes, luego = ({x["id"]: x["stock"] for x in lee("muestra-ficha", **k)[0]} for k in ({}, {"aPedido": True}))
+        self.assertIn("si", antes.values())
+        self.assertEqual(luego, {i: "no" if s == "no" else "preventa" for i, s in antes.items()})
 
     def test_precio_sin_impuesto(self):
         o, _, _ = lee("muestra-ficha", sinImpuesto=0.18)
@@ -107,6 +181,8 @@ class Adaptadores(unittest.TestCase):
     def test_ajustes_por_tienda(self):
         self.assertTrue(all(x["antes"] is None for x in lee("muestra-woo", sinAntes=True)[0]))
         self.assertEqual(lee("muestra-woo", categorias=["Solo esto"])[0][0]["categorias"][0], "Solo esto")
+        uno = lee("muestra-woo")[0][0]["id"].split(":")[1]
+        self.assertNotIn(uno, [x["id"].split(":")[1] for x in lee("muestra-woo", omite=[uno])[0]])
         self.assertIn("posible falsificación", lee("muestra-woo", _excluye=["mini tin"])[1])
 
     def test_cerrada(self):
@@ -175,7 +251,7 @@ class Descargas(unittest.TestCase):
         r.robots["https://a.pe"] = Robots()
         cola = list(respuestas)
 
-        def una(url, cabeceras):
+        def una(url, cabeceras, datos=None):
             x = cola.pop(0)
             if isinstance(x, Exception):
                 raise x

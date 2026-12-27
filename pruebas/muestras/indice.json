@@ -16,5 +16,11 @@
  "https://lev.example/t?p=2": "levelup.html",
  "https://roc.example/api/local-admin/public-catalog?filter=%7B%22scope%22%3A%22shop%22%2C%22includeSoldOut%22%3Atrue%2C%22page%22%3A1%7D": "rocket.json",
  "https://bin.example/s?1": "binder.html",
- "https://bin.example/s?2": "binder.html"
+ "https://bin.example/s?2": "binder.html",
+ "https://bin.example/pokemon/sealed/3bfc2f0f-c717-4d74-91ca-3ea43cd731ef": "binder-ficha.html",
+ "https://www.fala.example/o?asc&page=1": "repaso-asc-1.html",
+ "https://www.fala.example/o?asc&page=2": "repaso-asc-2.html",
+ "https://www.fala.example/o?desc&page=1": "repaso-desc-1.html",
+ "https://www.fala.example/o?desc&page=2": "repaso-desc-2.html",
+ "https://www.fala.example/p/3": "agotada.html"
 }

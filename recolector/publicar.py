@@ -63,23 +63,34 @@ def oferta_publica(o):
     if o["origen"] == "red":
         p.update({k: o.get(k) for k in EXTRAS_RED}, cert="baja")
     else:
-        p.update({k: o[k] for k in ("vendedor", "tercero", "tarjeta") if o.get(k)})
+        p.update({k: o[k] for k in ("vendedor", "tercero", "tarjeta", "entrega") if o.get(k)})
     return p
 
 
 def sin_repetir(ofertas, tiendas):
-    """Cadenas de un mismo `grupo` se revenden entre sí: del mismo artículo y vendedor queda la oferta más barata.
+    """Del mismo artículo y vendedor queda la oferta más barata, en una tienda o entre cadenas de un mismo `grupo`.
 
     A igual precio gana la del propio vendedor y después el orden de la configuración.
     """
     orden, de = {t["id"]: n for n, t in enumerate(tiendas)}, {t["id"]: t for t in tiendas}
+    alias = {_llano(n): t["id"] for t in tiendas for n in t.get("vendeComo", [])}
     sale, vistos = [], {}
     for o in sorted(ofertas, key=lambda o: (o["stock"] == "no", o["precio"] or 0, bool(o.get("tercero")), orden[o["t"]], o["id"])):
-        grupo = de[o["t"]].get("grupo")
-        if not grupo or o["origen"] == "red":
+        if o["origen"] == "red":
             sale.append(o)
             continue
-        quien = _llano(o.get("vendedor") or de[o["t"]]["nombre"])
+        grupo, quien = de[o["t"]].get("grupo"), _llano(o.get("vendedor") or de[o["t"]]["nombre"])
+        # dentro de una tienda: mismo producto, vendedor, idioma y título con dos referencias
+        propias = [(o["t"], x, quien, _llano(o["titulo"]), o["idioma"]) for x in (o["p"], o["id"].split(":")[1])]
+        if any(x in vistos for x in propias):
+            continue
+        vistos.update(dict.fromkeys(propias, o["t"]))
+        # una tienda que además vende dentro de las cadenas no cuenta como otro vendedor
+        if (quien in alias) if o.get("tercero") else (o["t"] in alias.values()):
+            quien = grupo = "=" + (alias[quien] if o.get("tercero") else o["t"])
+        if not grupo:
+            sale.append(o)
+            continue
         # entre tiendas distintas: mismo producto ya reconocido, mismo título, mismo código de barras o misma referencia
         senas = {(grupo, quien, "t", _llano(o["titulo"]), o["idioma"]), (grupo, quien, "r", o["id"].split(":", 1)[1])}
         senas |= {(grupo, quien, "g", g, o["idioma"]) for g in o.get("gtin") or []}

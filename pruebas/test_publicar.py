@@ -81,6 +81,53 @@ class Publicar(unittest.TestCase):
         self.assertEqual(len(ve(o(1, "c", 90, "Plaza", True), o(2, "a", 100, "Plaza", False))), 2)
         self.assertEqual(ve(o(1, "b", 100, "Plaza", True, "x", gtin=["1"]), o(2, "a", 100, "Plaza", False, "y", gtin=["1"])), ["a:2:1"])
 
+    def test_repetidas_en_la_misma_tienda(self):
+        def o(i, precio, **k):
+            return {"id": i, "t": "s", "p": "u-" + i.replace(":", "-"), "titulo": "ETB 151", "precio": precio, "vendedor": "V", "tercero": True,
+                    "stock": "si", "origen": "web", "idioma": "en", **k}
+        ve = lambda *x: [i["id"] for i in publicar.sin_repetir(list(x), [{"id": "s", "nombre": "S"}])]
+        self.assertEqual(ve(o("s:1:1", 159), o("s:1:2", 149)), ["s:1:2"])
+        self.assertEqual(ve(o("s:1:1", 159, p="tp1"), o("s:2:2", 149, p="tp1")), ["s:2:2"])
+        for otra in ({"vendedor": "W"}, {"titulo": "ETB 151 - Azul"}, {"idioma": "es"}):
+            self.assertEqual(len(ve(o("s:1:1", 159), o("s:1:2", 149, **otra))), 2)
+        self.assertEqual(len(ve(o("s:1:1", 159), o("s:2:2", 149))), 2)
+
+    def test_tienda_que_tambien_vende_en_cadenas(self):
+        T = [{"id": "u", "nombre": "Uno", "vendeComo": ["Uno Internacional"]}, {"id": "r", "nombre": "R", "grupo": "g"}, {"id": "s", "nombre": "S"}]
+        def o(i, precio, **k):
+            return {"id": i, "t": i[0], "p": "tp1", "titulo": "ETB " + i, "precio": precio, "stock": "si", "origen": "web", "idioma": "en", **k}
+        ve = lambda *x: [i["id"] for i in publicar.sin_repetir(list(x), T)]
+        cadena = dict(vendedor="UNO INTERNACIONAL", tercero=True)
+        self.assertEqual(ve(o("u:1:1", 90), o("r:1:1", 100, **cadena), o("s:1:1", 95, **cadena)), ["u:1:1"])
+        self.assertEqual(ve(o("u:1:1", 90), o("r:1:1", 100, vendedor="Otro", tercero=True), o("s:1:1", 95)), ["r:1:1", "s:1:1", "u:1:1"])
+
+    def test_entrega_y_stock_confirmados(self):
+        m = Mundo({"a": {"simula": {"zonas": ["1"]}}, "b": {}})
+        m.vende = {"a": {"x": 100, "y": 200}, "b": {"z": 300}}
+        leer = m.leer
+        m.leer = lambda t, red: [dict(o, sim=["1", "1"]) for o in leer(t, red)]
+        dice = lambda ofertas, t, red: {"a:x:1": {"stock": "no", "entrega": None}, "a:y:1": {"stock": "si", "entrega": "recojo"}}
+        with mock.patch.object(programa.vtex, "confirma", dice):
+            h = m.corre("2026-01-01")
+        O = {o["id"]: o for o in h["publica"]["ofertas"]}
+        self.assertEqual((O["a:x:1"]["stock"], O["a:y:1"]["entrega"]), ("no", "recojo"))
+        self.assertFalse("entrega" in O["a:x:1"] or "entrega" in O["b:z:1"])
+        self.assertEqual(h["ofertas"]["a:x:1"]["stock"], "no")
+        with mock.patch.object(programa.vtex, "confirma", side_effect=ValueError):
+            self.assertIsNotNone(m.corre("2026-01-02")["publica"])
+
+    def test_tienda_que_deja_de_leerse_conserva_historial(self):
+        m = Mundo({"a": {}, "b": {}})
+        m.vende = {"a": {"x": 100, "y": 5}, "b": {"z": 300}}
+        m.corre("2026-01-01")
+        m.tiendas[0].update(adaptador="enlace")
+        m.tiendas[1].update(idsViejos="^b:z:")
+        m._pon("tiendas.json", {"tiendas": m.tiendas})
+        m.vende = {"b": {"w": 1}}
+        h = m.corre("2026-01-02")
+        self.assertEqual([o["id"] for o in h["publica"]["ofertas"]], ["b:w:1"])
+        self.assertEqual({"a:x:1", "a:y:1", "b:z:1", "b:w:1"}, set(h["historia"]["ofertas"]))
+
     def test_mejor_prefiere_a_la_propia_tienda(self):
         T = [{"id": "a"}, {"id": "b"}]
         h = lambda t, precio, tercero: {"p": "u-1", "t": t, "idioma": "en", "moneda": "PEN", "tercero": tercero, "tramos": [[5, 5, precio, 1]]}

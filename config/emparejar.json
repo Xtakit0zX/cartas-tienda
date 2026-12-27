@@ -1,7 +1,81 @@
 {
  "formato": 1,
  "nota": "fijos: {\"tienda:producto:variante\": \"tp593355\"} une; null la deja suelta; \"descartar\" la quita.",
- "fijos": {},
+ "fijos": {
+  "carddex:prismatic-super-premium:0": "tp622770",
+  "ripley:PMP20001883981:10833493": "descartar",
+  "ludusmagnus:4266:0": "tp738951",
+  "okamidex:613:0": "descartar",
+  "okamidex:576:0": "descartar",
+  "retroshop:4298:0": null,
+  "carddex:storm-emerald:0": null,
+  "carddex:storm-emerald:1": null,
+  "carddex:trio-legendario:0": null
+ },
+ "sobres": {
+  "nota": "Lo que dice la descripción de TCGplayer cuando el maestro no lo pudo leer, o lo leyó mal.",
+  "revisado": "2026-12-27",
+  "por": {
+   "tp704190": 30,
+   "tp704191": 30,
+   "tp616303": 4,
+   "tp704176": 2,
+   "tp231299": 2,
+   "tp242807": 3,
+   "tp562357": 5,
+   "tp229283": 3,
+   "tp229282": 3,
+   "tp668632": 12,
+   "tp701485": null,
+   "tp701484": null
+  }
+ },
+ "selladas": {
+  "nota": "Tiendas cuya lista solo trae producto sellado, y ofertas sueltas comprobadas a mano: no se les pide señal de traer sobres.",
+  "tiendas": [
+   "tcgbinder"
+  ],
+  "ofertas": [
+   "okamidex:26156:0",
+   "okamidex:8731:0",
+   "tcghouse:1678:0",
+   "kokostation:17845:0",
+   "kokostation:17842:0",
+   "lamazmorra:8890:0",
+   "lamazmorra:7577:0",
+   "pokeaventura:10988:0",
+   "carddex:combo-trilogia-30-aniversario:0",
+   "falabella:152979605:152979606",
+   "falabella:153373323:153373324",
+   "falabella:158455609:158455610",
+   "ripley:PMP20001883969:10833350"
+  ]
+ },
+ "idiomas": {
+  "nota": "La tienda se contradice: título en un idioma y descripción en otro.",
+  "por": {
+   "retroshop:4298:0": null,
+   "okamidex:23781:0": null
+  }
+ },
+ "titulos": {
+  "nota": "Títulos que la foto y el precio desmienten.",
+  "por": {
+   "falabella:152207629:152207630": "Pokémon TCG Black Bolt & White Flare Unova Mini Tin (1 unidad) Español"
+  }
+ },
+ "tipos": {
+  "nota": "Sobres sueltos que se llaman «Bundle».",
+  "por": {
+   "tp505945": "sobre",
+   "tp579930": "sobre"
+  }
+ },
+ "idiomaEnDireccion": [
+  "wong",
+  "metro",
+  "carddex"
+ ],
  "freno": {
   "min": 0.2,
   "max": 4,

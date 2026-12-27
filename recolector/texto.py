@@ -13,14 +13,25 @@ import unicodedata
 LARGO = 240
 _PALABRA = re.compile(r"[^\W_]+(?:(?<=\d)\.\d+)?")
 _PEGADO = re.compile(r"(?:x|n)?(\d{1,3})(?:x|u|un|und|uds|ct|pk|pack|packs|sobre|sobres)?\Z")
-_CHARIZARD_Y = re.compile(r"\b(charizard|mewtwo) y(?= ex\b| tin\b| lata\b| ?[^\w\s]|\Z)")  # no es la «y» de «esto y aquello»
+_CHARIZARD_Y = re.compile(r"\b(charizard|mewtwo) y(?= ex\b| tin\b| lata\b| \d\d cards\b| ?[^\w\s]|\Z)")  # no es la «y» de «esto y aquello»
 _CODIGO = re.compile(r"(svp|swshp|swsh|sv|sm|me|xy|bw|m|s)(\d{1,2})(\.\d|[a-z])?\Z")
+
+
+_NUMERADA = re.compile(r"\b(mega evolution|scarlet ?(?:&|and|y)? ?violet) (?:0(\d)(?:\.5)?\b|(1)(?= - ))")  # «Mega Evolution 06 Delta Reign»
+
+
+_PROVEEDOR = re.compile(r"\b\d\d-\d{5}-\d{3}\b")  # «10-10438-106»: código interno
+_PAQUETON = re.compile(r"\bpaqueton ([^\d]{3,60}?) 60 cards\b")  # 6 sobres de 10 cartas
 
 
 def llano(s):
     """Minúsculas, sin tildes ni apóstrofos."""
     s = unicodedata.normalize("NFKD", str(s or "")[:LARGO]).lower()
     s = "".join(c for c in s if not unicodedata.combining(c))
+    s = _PROVEEDOR.sub(" ", s)
+    if "booster" not in s:
+        s = _PAQUETON.sub(r"\1 booster bundle", s)
+    s = _NUMERADA.sub(lambda m: m[1] + (" base set" if "1" in (m[2], m[3]) and "." not in m[0] else ""), s)
     return _CHARIZARD_Y.sub(r"\1 yy", re.sub(r"['’`´]", "", s).strip())
 
 
@@ -151,6 +162,8 @@ class Lector:
                 sobres = int(n) if sobres in (None, int(n)) else -1
             elif not (que == "ct" and {"@display", "@lata"} <= c):
                 c |= {n, que}
+        if "@case" in c:  # «Case (x10 unidades)»: cuántas trae ya lo dice la clase
+            c -= {"4", "6", "8", "10", "12", "18", "25"}
         for a, b in self.combina:
             if a <= c:
                 c = c - a | b

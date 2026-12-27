@@ -105,11 +105,61 @@ class Reglas(unittest.TestCase):
         return next(str(p[0]) for g in MAESTRO.grupos.values() for p in g["p"] if p[1] == nombre)
 
     def test_descartes_recuperados_y_los_que_siguen(self):
-        for t in ("30th Celebration Pack", "TCG Pokemon Kit para entrenadores Fezandipiti Ex", "Colección Erika", "Colección Larry", "Pokémon TCG Collector Chest BTS 2024"):
+        for t in ("30th Celebration Pack", "TCG Pokemon Kit para entrenadores Fezandipiti Ex", "Colección Erika", "Colección Larry"):
             self.assertEqual(uno(t)[0], "suelto", t)
         for t in ("Pokemon Center Lonchera Pokemon Bulbasaur", "Pokemon Jazwares Pack 3 Unidades Kabuto Team", "TCG Ponyta Gem Pack Vol.4 Chinese Ver.",
+                  "Pokemon Folder 9 Pocket 990 Cartas Pokeball Charizard", "Mazo de cartas Pokémon 100 cartas surtidas con caja oficial",
+                  "TCG Blind Box Eevee & Evolutions Quicksand Card Display Pendant Gifts", "Pokemon TCG Terastal Grand Gathering Badge Set Ver. Chinese", "Porta Deck Red Charmander Pokemon",
                   "Pokemon Tcg Flareon ex 146 131 Español", "Pokemon Takara Tomy Paldea Pikachu"):
             self.assertEqual(uno(t)[0], "descartado", t)
+
+    def test_nombre_abreviado_con_un_solo_candidato(self):
+        for t, precio, nombre in (
+                ("Pokemon TCG Deck Lycanroc V Ingles", 5900, "V Battle Deck [Lycanroc V]"),
+                ("Pokemon TCG Mega Forces Tin Zeraora Ex 2026 Español", 12800, "Mega Forces Tin [Mega Zeraora ex]"),
+                ("Pokemon TCG Collector Chest BTS 2024", 15000, "Back-to-School 2024 Collector Chest"),
+                ("10-10438-106- POKEMON TCG DELTA R ETB ESPAÑOL", 27900, "Delta Reign Elite Trainer Box"),
+                ("Pokemon TCG Mega Evolution 06 Delta Reign Elite Trainer Box", 25000, "Delta Reign Elite Trainer Box"),
+                ("Pokemon TCG Spring Mega Charizard Y Tin Español", 8900, "Mega Charizard Tin (Mega Charizard Y)"),
+                ("Cartas Pokemon TCG – Paquetón Destined Rivals 60 Cards (Español)", 15900, "Destined Rivals Booster Bundle"),
+                ("Cartas Pokemon TCG Delta Reign - Seel 30 Cards Set Español", 7900, "Delta Reign 3 Pack Blister [Seel]"),
+                ("Pokemon TCG World Championships Deck 2024 Regidrago Vstar Ingles", 8900, "2024 World Championship Deck: Evan Pavelski (Regidrago VSTAR)")):
+            self.assertEqual(uno(t, precio=precio)[0], "tp" + self.id(nombre), t)
+        for t in ("Mantine Cards Set Pokemon TCG", "Pokemon TCG Mimikyu Lata Exclusivo Ingles", "Pokemon TCG Ascended Heroes Mega Emboar EX Español",
+                  "Pokemon TCG Unova Mini Tin (1 unidad)", "Pokemon TCG Mega Forces Tin Español 2026 C/u"):  # hay varios, o muy poco para saberlo
+            self.assertEqual(uno(t, precio=9000)[0], "suelto", t)
+
+    def test_case_a_precio_de_una_unidad(self):
+        self.assertEqual(uno("Pokemon TCG Delta Reign Elite Trainer Box Case (x10 unidades)", precio=195000)[0], "tp" + self.id("Delta Reign Elite Trainer Box Case"))
+        for t in ("Pokemon TCG Mega Moonlit Tin Case (6 Tins)", "Pokemon TCG Prismatic Evolutions Mini Tin Display"):
+            for stock in ("si", "no"):
+                self.assertEqual(uno(t, precio=10000, stock=stock)[0], "suelto", t)
+        p = resolver(oferta("Pokemon TCG Display Journey Together Booster Bundle Inglés", precio=72000))[0][0]
+        self.assertEqual((p["tipo"], p["envase"]), ("bundle", "display"))
+
+    def test_agotada_con_precio_viejo(self):
+        self.assertTrue(uno(CAJA, precio=30000, stock="no")[0].startswith("tp"))
+        self.assertEqual(uno(CAJA, precio=30000, stock="si")[0], "suelto" if 300 / 3.486 / MAESTRO.precio(*self.de("Pitch Black Booster Box"))[0] < .2 else uno(CAJA)[0])
+        self.assertEqual(uno(CAJA, precio=2500, stock="no")[0], "suelto")  # ni agotada puede ser otra unidad
+
+    def de(self, nombre):
+        return next((g, p[0]) for g, x in MAESTRO.grupos.items() for p in x["p"] if p[1] == nombre)
+
+    def test_serie_no_es_coleccion(self):
+        for t in ("TIN Mega Charizard EX XY – ESPAÑOL – Pokémon TCG", "Sobre Pokémon TCG Escarlata y Púrpura en Español"):
+            self.assertIsNone(resolver(oferta(t))[0][0]["set"], t)
+
+    def test_idioma_de_la_variante_y_contradicciones(self):
+        self.assertEqual(uno("Pokemon TCG Pitch Black Elite Trainer Box Ingles y Español - Idioma: Español")[1], "es")
+        productos, ofertas, _ = emparejar.resolver([oferta("Pokémon TCG: Sobre Individual 30th Celebration ESPAÑOL", "retroshop:4298:0", precio=3000)], MAESTRO, CONFIG)
+        self.assertTrue(productos[0]["suelto"])
+        self.assertIsNone(ofertas[0]["idioma"])
+
+    def test_datos_del_producto(self):
+        p = resolver(oferta("Pokemon TCG Deck Lycanroc V Ingles", precio=5900))[0][0]
+        self.assertEqual((p["es"], p["tipo"]), ("Mazo de Combate V: Lycanroc V", "mazo"))
+        self.assertRegex(p["salida"], r"\A20\d\d-\d\d-\d\d\Z")
+        self.assertEqual(resolver(oferta("Pokemon TCG Pitch Black Booster Pack Inglés", precio=2000))[0][0]["sobres"], 1)
 
     def test_tipo_deducido(self):
         for t, tipo in (("Pokemon TCG Ascended Heroes Mega Feraligatr EX Español", "coleccion"), ("Pokemon TCG White Flare Gothitelle 3 PACK", "blister"),
@@ -160,7 +210,7 @@ class Sueltos(unittest.TestCase):
         self.assertEqual(p(b, a)[0][0]["nombre"], juntos[0]["nombre"])  # y sin depender del orden
         self.assertNotEqual(p(oferta("Pokemon TCG Deck Rock Steady Español", "z:1:1"))[1], ids[:1])
         for t in ("Pokemon TCG Lumiose City Mini Tin", "Pokemon TCG Poke Ball Tin 2024", "Pokemon TCG Mega Forces Tin Surtido", "Pokemon TCG Deck Greninja/Kangaskhan",
-                  "Pokemon TCG Phantasmal Flames 3 Pack Blister", "Pokemon TCG Mega Greninja ex Premium Box 6 unidades", "Cartas Pokemon TCG Mega Charizard Y 40 Cards y Lata"):
+                  "Pokemon TCG Phantasmal Flames 3 Pack Blister", "Pokemon TCG Mega Greninja ex Premium Box 6 unidades"):
             self.assertEqual(len(set(p(oferta(t, "x:1:1"), oferta(t, "y:1:1"))[1])), 2, t)  # no dicen cuál o cuántos
 
     def test_uniones_fijadas_a_mano(self):
