@@ -1,0 +1,28 @@
+[
+ {
+  "id": 21,
+  "name": "Mini Tin Pokémon 151",
+  "variation": "Idioma: Inglés",
+  "permalink": "https://woo.example/producto/tin/?attribute_idioma=en",
+  "prices": {
+   "price": "5990",
+   "regular_price": "5990",
+   "currency_code": "PEN",
+   "currency_minor_unit": 2
+  },
+  "is_in_stock": true
+ },
+ {
+  "id": 22,
+  "name": "Mini Tin Pokémon 151",
+  "variation": "Idioma: Español",
+  "permalink": "https://woo.example/producto/tin/?attribute_idioma=es",
+  "prices": {
+   "price": "6490",
+   "regular_price": "6490",
+   "currency_code": "PEN",
+   "currency_minor_unit": 2
+  },
+  "is_in_stock": false
+ }
+]

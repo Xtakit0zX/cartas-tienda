@@ -1,0 +1,307 @@
+{
+ "formato": 1,
+ "nota": "Se elige el primero cuya clave aparezca en el título. «sobres»: contenido supuesto solo para contrastar la cantidad que diga el título.",
+ "tipos": [
+  {
+   "id": "etb",
+   "es": "Caja de Entrenador Élite",
+   "claves": [
+    "@etb",
+    "@ptb"
+   ]
+  },
+  {
+   "id": "kit",
+   "es": "Kit Construye y Combate",
+   "claves": [
+    "@kit"
+   ]
+  },
+  {
+   "id": "coleccion",
+   "es": "Colección Ultra Premium",
+   "claves": [
+    "@upc"
+   ]
+  },
+  {
+   "id": "coleccion",
+   "es": "Colección Super Premium",
+   "claves": [
+    "@spc"
+   ]
+  },
+  {
+   "id": "bundle",
+   "es": "Pack de sobres",
+   "claves": [
+    "@bundle"
+   ]
+  },
+  {
+   "id": "pokeball",
+   "es": "Poké Ball con sobres",
+   "claves": [
+    "@pokeball"
+   ]
+  },
+  {
+   "id": "lata",
+   "es": "Lata",
+   "claves": [
+    "@lata"
+   ]
+  },
+  {
+   "id": "blister",
+   "es": "Blíster",
+   "claves": [
+    "@blister"
+   ]
+  },
+  {
+   "id": "caja",
+   "es": "Caja de sobres",
+   "claves": [
+    "@caja"
+   ]
+  },
+  {
+   "id": "mazo",
+   "es": "Mazo",
+   "claves": [
+    "@mazo"
+   ]
+  },
+  {
+   "id": "coleccion",
+   "es": "Colección",
+   "claves": [
+    "@coleccion"
+   ]
+  },
+  {
+   "id": "sobre",
+   "es": "Set de sobres ilustrados",
+   "claves": [
+    "@artset"
+   ]
+  },
+  {
+   "id": "sobre",
+   "es": "Sobre",
+   "claves": [
+    "@sobre",
+    "@sobres"
+   ]
+  },
+  {
+   "id": "coleccion",
+   "es": "Caja especial",
+   "claves": [
+    "box"
+   ]
+  },
+  {
+   "id": "coleccion",
+   "es": "Colección",
+   "claves": [
+    "chest",
+    "calendar",
+    "toolkit",
+    "partner",
+    "hitters",
+    "vbox",
+    "sticker",
+    "poster",
+    "figure",
+    "binder",
+    "premium",
+    "set",
+    "illustration",
+    "@set",
+    "academy",
+    "showcase",
+    "pin",
+    "pencil"
+   ]
+  },
+  {
+   "id": "mazo",
+   "es": "Mazo",
+   "claves": [
+    "championship",
+    "championships",
+    "league",
+    "trainerkit"
+   ]
+  },
+  {
+   "id": "sobre",
+   "es": "Sobre",
+   "claves": [
+    "trick"
+   ]
+  },
+  {
+   "id": "otro",
+   "es": "Otro",
+   "claves": []
+  }
+ ],
+ "sobres": [
+  {
+   "claves": [
+    "half",
+    "@caja"
+   ],
+   "n": 18,
+   "categoria": 3
+  },
+  {
+   "claves": [
+    "@caja"
+   ],
+   "n": 36,
+   "categoria": 3
+  },
+  {
+   "claves": [
+    "@bundle"
+   ],
+   "n": 6,
+   "categoria": 3
+  },
+  {
+   "claves": [
+    "@sobre"
+   ],
+   "n": 1
+  }
+ ],
+ "calificativos": {
+  "mini": "mini",
+  "half": "media caja",
+  "premium": "premium",
+  "special": "especial",
+  "poster": "con póster",
+  "binder": "con álbum",
+  "surprise": "sorpresa",
+  "box": "",
+  "figure": "con figura",
+  "pin": "con pin",
+  "tech": "",
+  "sticker": "con adhesivo",
+  "checklane": "Checklane",
+  "@pc": "Pokémon Center",
+  "@sleeved": "con funda de cartón",
+  "1p": "de 1 sobre",
+  "2p": "de 2 sobres",
+  "3p": "de 3 sobres",
+  "battle": "de combate",
+  "league": "de liga",
+  "theme": "temático",
+  "illustration": "ilustraciones",
+  "international": "versión internacional"
+ },
+ "nuncaUnir": [
+  "@pokeball",
+  "plush",
+  "mystery",
+  "misterio"
+ ],
+ "ambiguos": [
+  "international",
+  "retail",
+  "1ed",
+  "2019",
+  "2020",
+  "2021",
+  "2022",
+  "2023",
+  "2024",
+  "2025",
+  "2026",
+  "2027",
+  "2028",
+  "2029",
+  "2030",
+  "serie1",
+  "serie2",
+  "serie3",
+  "serie4",
+  "serie5",
+  "serie6",
+  "serie7",
+  "serie8",
+  "serie9"
+ ],
+ "delatan": [
+  "academy",
+  "toolkit",
+  "knockout",
+  "partner",
+  "stadium",
+  "calendar",
+  "trick",
+  "hitters",
+  "collector"
+ ],
+ "delatanConCartas": [
+  "league",
+  "championship",
+  "championships",
+  "chest",
+  "vbox",
+  "trainerkit",
+  "paqueton",
+  "showcase",
+  "premium",
+  "sorpresa",
+  "memories",
+  "powers"
+ ],
+ "surtido": [
+  "surtido",
+  "surtidos",
+  "surtida",
+  "surtidas",
+  "aleatorio",
+  "aleatorios",
+  "aleatoria",
+  "random",
+  "azar",
+  "modelo",
+  "modelos",
+  "variado",
+  "variados",
+  "assorted",
+  "sorpresa",
+  "elige",
+  "elegir"
+ ],
+ "delatanColeccion": [
+  "erika",
+  "larry",
+  "day"
+ ],
+ "mecanicas": [
+  "ex",
+  "v",
+  "vmax",
+  "vstar",
+  "gx",
+  "vunion"
+ ],
+ "palabrasDeCartas": [
+  "tcg",
+  "jcc",
+  "cartas",
+  "cards",
+  "sobres",
+  "sobre",
+  "booster",
+  "boosters",
+  "trading"
+ ]
+}

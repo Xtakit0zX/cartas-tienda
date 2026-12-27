@@ -1,0 +1,64 @@
+{
+ "tiendas": [
+  {
+   "id": "muestra-shopify", "envio": "muestra-shopify",
+   "nombre": "Muestra Shopify",
+   "adaptador": "shopify",
+   "url": "https://shopify.example",
+   "secciones": [
+    "pokemon"
+   ],
+   "ambito": "nacional",
+   "lugar": "15",
+   "busca": "https://shopify.example/search?q={q}"
+  },
+  {
+   "id": "muestra-woo",
+   "nombre": "Muestra Woo",
+   "adaptador": "woo",
+   "url": "https://woo.example",
+   "busquedas": [
+    "pokemon"
+   ],
+   "ambito": "nacional",
+   "lugar": "04"
+  },
+  {
+   "id": "muestra-vtex",
+   "nombre": "Muestra VTEX",
+   "adaptador": "vtex",
+   "url": "https://www.vtex.example",
+   "busquedas": [
+    "pokemon tcg"
+   ],
+   "ambito": "nacional",
+   "lugar": "15"
+  },
+  {
+   "id": "muestra-ficha",
+   "nombre": "Muestra Ficha",
+   "adaptador": "jsonld",
+   "url": "https://ficha.example",
+   "mapas": [
+    "https://ficha.example/sitemap.xml"
+   ],
+   "filtro": "/producto/",
+   "ambito": "internacional",
+   "pais": "us",
+   "moneda": "USD"
+  },
+  {
+   "id": "muestra-cerrada",
+   "nombre": "Muestra Cerrada",
+   "adaptador": "shopify",
+   "url": "https://cerrada.example"
+  },
+  {
+   "id": "muestra-enlace",
+   "nombre": "Muestra Enlace",
+   "adaptador": "enlace",
+   "url": "https://enlace.example",
+   "busca": "https://enlace.example/?s={q}"
+  }
+ ]
+}

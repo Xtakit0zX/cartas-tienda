@@ -1,0 +1,27 @@
+{
+ "page": 1,
+ "total": 1,
+ "pageSize": 20,
+ "products": [
+  {
+   "id": "a1",
+   "title": "Caja ex",
+   "handle": "caja-ex",
+   "product_type": "boxed sets",
+   "media": [
+    {
+     "id": "m1"
+    }
+   ],
+   "variants": [
+    {
+     "id": "v1",
+     "options": {},
+     "currency": "PEN",
+     "available": 0,
+     "price_minor": 20000
+    }
+   ]
+  }
+ ]
+}

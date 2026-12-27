@@ -1,0 +1,109 @@
+name: Precios del día
+
+on:
+  schedule:
+    # 4:17 y 16:17 en Lima. GitHub puede retrasarlo cuando hay mucha carga.
+    - cron: "17 9,21 * * *"
+  workflow_dispatch:
+
+# Nunca dos corridas a la vez, y ninguna se corta a la mitad.
+concurrency:
+  group: precios
+  cancel-in-progress: false
+
+# Nada por defecto: cada trabajo pide solo lo que usa.
+permissions: {}
+
+jobs:
+  recolectar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    permissions:
+      contents: read
+    outputs:
+      publicar: ${{ steps.leer.outputs.publicar }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Leer las tiendas
+        id: leer
+        run: python3 -m recolector
+      # También cuando no se pudo leer ninguna tienda: queda anotado en estado/salud.json
+      - name: Entregar el estado
+        if: ${{ !cancelled() && steps.leer.outputs.publicar != '' }}
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: estado
+          path: estado/
+          retention-days: 7
+          if-no-files-found: error
+      - name: Entregar la página
+        if: ${{ steps.leer.outputs.publicar == 'si' }}
+        uses: actions/upload-pages-artifact@184611a949513b20f61dfa428290541c8711cfdf # v5.0.1
+        with:
+          path: publico/
+
+  guardar:
+    needs: recolectar
+    if: ${{ !cancelled() && needs.recolectar.outputs.publicar != '' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: estado
+          path: estado/
+      - name: Confirmar solo estado/
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -- estado
+          if git diff --cached --quiet; then
+            echo "Sin cambios"
+            exit 0
+          fi
+          git commit --quiet -m "Precios del $(TZ=America/Lima date +%F)"
+          for vez in 1 2 3; do
+            git push --quiet && exit 0
+            sleep 5
+            git pull --quiet --rebase
+          done
+          exit 1
+
+  publicar:
+    needs: [recolectar, guardar]
+    if: ${{ needs.recolectar.outputs.publicar == 'si' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.pagina.outputs.page_url }}
+    steps:
+      - name: Publicar en GitHub Pages
+        id: pagina
+        uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5.0.1
+
+  # GitHub apaga las tareas programadas de un repositorio público tras 60 días sin actividad.
+  # Lo que lo evita es la confirmación diaria de datos reales en estado/. Esto es solo un refuerzo:
+  # vuelve a marcar el flujo como activo con la API oficial. La documentación no dice que reinicie
+  # el plazo, y no sirve si el flujo ya está apagado (entonces se reactiva a mano; ver LEEME.md).
+  mantener:
+    needs: guardar
+    if: ${{ github.event_name == 'schedule' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    continue-on-error: true
+    permissions:
+      actions: write
+    steps:
+      - name: Marcar el flujo como activo
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh api --method PUT "repos/${GITHUB_REPOSITORY}/actions/workflows/diario.yml/enable"

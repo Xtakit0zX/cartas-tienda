@@ -1,0 +1,20 @@
+{
+ "https://shopify.example/collections/pokemon/products.json?limit=250&page=1": "shopify.json",
+ "https://woo.example/wp-json/wc/store/v1/products?search=pokemon&per_page=100&page=1": "woo.json",
+ "https://woo.example/wp-json/wc/store/v1/products?type=variation&parent=20&per_page=100": "woo-variantes.json",
+ "https://www.vtex.example/api/catalog_system/pub/products/search?ft=pokemon%20tcg&_from=0&_to=49": "vtex.json",
+ "https://ficha.example/sitemap.xml": "mapa.xml",
+ "https://ficha.example/producto/etb-151": "ficha-1.html",
+ "https://ficha.example/producto/lata": "ficha-2.html",
+ "https://cerrada.example/products.json?limit=250&page=1": 403,
+ "https://www.fala.example/s?page=1": "falabella.html",
+ "https://ripley.example/juegos?page=1": "ripley.html",
+ "https://mag.example/pokemon.html": "magento.html",
+ "https://mag.example/f.html": "magento-ficha.html",
+ "https://bey.example/api?page=1": "beyond.json",
+ "https://lev.example/t?p=1": "levelup.html",
+ "https://lev.example/t?p=2": "levelup.html",
+ "https://roc.example/api/local-admin/public-catalog?filter=%7B%22scope%22%3A%22shop%22%2C%22includeSoldOut%22%3Atrue%2C%22page%22%3A1%7D": "rocket.json",
+ "https://bin.example/s?1": "binder.html",
+ "https://bin.example/s?2": "binder.html"
+}

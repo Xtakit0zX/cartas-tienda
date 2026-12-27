@@ -1,0 +1,68 @@
+{
+ "products": [
+  {
+   "id": 101,
+   "title": "Pokémon TCG: Prismatic Evolutions <b>Elite Trainer Box</b> &amp; más",
+   "handle": "etb-prismatic",
+   "product_type": "Elite Trainer Box",
+   "tags": [
+    "Pokemon",
+    "ETB"
+   ],
+   "variants": [
+    {
+     "id": 1011,
+     "title": "Default Title",
+     "price": "599.00",
+     "compare_at_price": "649.00",
+     "available": true,
+     "sku": "A",
+     "featured_image": null
+    }
+   ],
+   "images": [
+    {
+     "src": "https://cdn.example/etb.jpg?v=1"
+    }
+   ]
+  },
+  {
+   "id": 102,
+   "title": "Surging Sparks Booster Pack",
+   "handle": "sobre-ssp",
+   "product_type": "Sobre",
+   "tags": "pokemon, preventa",
+   "variants": [
+    {
+     "id": 1021,
+     "title": "Inglés",
+     "price": "24.90",
+     "compare_at_price": "24.90",
+     "available": true
+    },
+    {
+     "id": 1022,
+     "title": "Español",
+     "price": "22.90",
+     "compare_at_price": null,
+     "available": false
+    }
+   ],
+   "images": []
+  },
+  {
+   "id": 103,
+   "title": "Producto sin precio",
+   "handle": "cero",
+   "variants": [
+    {
+     "id": 1031,
+     "title": "Default Title",
+     "price": "0.00",
+     "available": true
+    }
+   ],
+   "images": []
+  }
+ ]
+}

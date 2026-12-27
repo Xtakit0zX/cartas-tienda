@@ -1,0 +1,20 @@
+{
+ "formato": 1,
+ "envios": {
+  "muestra-shopify": {
+   "origen": "tienda",
+   "reglas": [
+    {
+     "zona": [
+      "*"
+     ],
+     "precio": 1500,
+     "dias": [
+      2,
+      5
+     ]
+    }
+   ]
+  }
+ }
+}

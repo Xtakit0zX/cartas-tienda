@@ -1,0 +1,24 @@
+{
+ "productos": {
+  "last_page": 1,
+  "data": [
+   {
+    "id_producto": 7,
+    "descripcion": "Pokémon TCG Booster Bundle",
+    "precio_venta": "65.00",
+    "precio_promocion": "75.00",
+    "stock": 3,
+    "has_Presale": 0,
+    "cod_empresa": "196214108783",
+    "idioma": "Portugues",
+    "tipo": "Bundle",
+    "linea": "Pokemon TCG",
+    "coleccion": "X",
+    "link_image": [
+     "img/a.webp",
+     "img/b.webp"
+    ]
+   }
+  ]
+ }
+}

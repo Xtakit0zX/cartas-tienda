@@ -1,0 +1,31 @@
+{
+ "formato": 1,
+ "nota": "fijos: {\"tienda:producto:variante\": \"tp593355\"} une; null la deja suelta; \"descartar\" la quita.",
+ "fijos": {},
+ "freno": {
+  "min": 0.2,
+  "max": 4,
+  "minDebil": 0.35,
+  "minPorIdioma": {
+   "es": 0.2
+  },
+  "nota": "Precio de la tienda dividido entre la referencia de EE. UU. En Perú se venden colecciones viejas a mucho menos que allí, y lo impreso en español cuesta menos. minDebil: para uniones donde el título no lo dice todo. Tasas por dólar, solo para detectar precios absurdos; nunca se muestran.",
+  "fuente": "https://open.er-api.com/v6/latest/USD",
+  "revisado": "2026-12-27",
+  "porDolar": {
+   "USD": 1,
+   "PEN": 3.486,
+   "EUR": 0.934,
+   "GBP": 0.782,
+   "JPY": 161.9,
+   "CLP": 1014,
+   "MXN": 19.86,
+   "COP": 3427,
+   "CAD": 1.435,
+   "AUD": 1.534,
+   "CNY": 6.69,
+   "KRW": 1335,
+   "HKD": 7.84
+  }
+ }
+}

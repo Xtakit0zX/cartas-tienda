@@ -1,0 +1,84 @@
+[
+ {
+  "id": 10,
+  "name": "Booster Bundle Destined Rivals &#8211; Pok&eacute;mon",
+  "type": "simple",
+  "permalink": "https://woo.example/producto/bundle/",
+  "sku": "0196214108783",
+  "prices": {
+   "price": "17900",
+   "regular_price": "19900",
+   "currency_code": "PEN",
+   "currency_minor_unit": 2
+  },
+  "is_in_stock": true,
+  "is_on_backorder": false,
+  "images": [
+   {
+    "src": "https://woo.example/b.jpg"
+   }
+  ],
+  "categories": [
+   {
+    "name": "Pokémon"
+   }
+  ],
+  "variations": []
+ },
+ {
+  "id": 20,
+  "name": "Mini Tin Pokémon 151",
+  "type": "variable",
+  "permalink": "https://woo.example/producto/tin/",
+  "sku": "",
+  "prices": {
+   "price": "5990",
+   "regular_price": "5990",
+   "currency_code": "PEN",
+   "currency_minor_unit": 2
+  },
+  "is_in_stock": true,
+  "images": [],
+  "categories": [
+   {
+    "name": "Latas"
+   }
+  ],
+  "variations": [
+   {
+    "id": 21
+   },
+   {
+    "id": 22
+   }
+  ]
+ },
+ {
+  "id": 30,
+  "name": "Sobre sin decimales",
+  "type": "simple",
+  "permalink": "https://woo.example/producto/s/",
+  "prices": {
+   "price": "25",
+   "regular_price": "25",
+   "currency_code": "PEN",
+   "currency_minor_unit": 0
+  },
+  "is_in_stock": false,
+  "images": [],
+  "categories": []
+ },
+ {
+  "id": 40,
+  "name": "Enlace ajeno",
+  "type": "simple",
+  "permalink": "https://otro.example/x",
+  "prices": {
+   "price": "1000",
+   "regular_price": "1000",
+   "currency_code": "PEN",
+   "currency_minor_unit": 2
+  },
+  "is_in_stock": true
+ }
+]

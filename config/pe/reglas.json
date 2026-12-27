@@ -1,0 +1,389 @@
+{
+ "formato": 1,
+ "nota": "Importes en céntimos de sol. Cada tarifa lleva su fuente y la fecha en que se revisó. Zonas en ubigeo por prefijo: gana la más larga. Si ninguna cubre el lugar, la tienda no tiene tarifa comprobada allí.",
+ "envios": {
+  "plazavea": {
+   "origen": "tienda",
+   "fuente": "https://www.plazavea.com.pe/",
+   "revisado": "2026-12-27",
+   "moneda": "PEN",
+   "reglas": [
+    {
+     "zona": [
+      "150101",
+      "150122"
+     ],
+     "precio": 690
+    },
+    {
+     "zona": [
+      "040101",
+      "080101"
+     ],
+     "precio": 990
+    }
+   ],
+   "gratisDesde": null,
+   "recojo": [
+    "1501",
+    "0401",
+    "0801"
+   ],
+   "nota": "Simulación de su propio carrito (26 y 27 de diciembre de 2026) en Miraflores, Cercado de Lima, Arequipa y Cusco. En otros lugares no se ha comprobado. A Iquitos no entrega."
+  },
+  "oechsle": {
+   "origen": "tienda",
+   "fuente": "https://www.oechsle.pe/despacho-domicilio",
+   "revisado": "2026-12-27",
+   "moneda": "PEN",
+   "reglas": [
+    {
+     "zona": [
+      "150101",
+      "150122"
+     ],
+     "precio": 790
+    },
+    {
+     "zona": [
+      "040101"
+     ],
+     "precio": 990
+    },
+    {
+     "zona": [
+      "080101"
+     ],
+     "precio": 1090
+    }
+   ],
+   "gratisDesde": 59900,
+   "recojo": [
+    "1501"
+   ],
+   "nota": "Simulación de su propio carrito (26 y 27 de diciembre de 2026) en Miraflores, Cercado de Lima, Arequipa y Cusco. En otros lugares no se ha comprobado. Gratis desde S/ 599 según la página enlazada. El tarifario en PDF de 2020 no coincide y no se usa."
+  },
+  "promart": {
+   "origen": "estimado",
+   "fuente": "https://www.promart.pe/",
+   "revisado": "2026-12-27",
+   "moneda": "PEN",
+   "reglas": [
+    {
+     "zona": [
+      "150101",
+      "150122"
+     ],
+     "precio": 690
+    },
+    {
+     "zona": [
+      "040101",
+      "080101"
+     ],
+     "precio": 1090,
+     "precioMin": 990
+    },
+    {
+     "zona": [
+      "160101"
+     ],
+     "precio": 3330,
+     "precioMin": 2590
+    }
+   ],
+   "gratisDesde": null,
+   "recojo": [
+    "1501",
+    "0401",
+    "0801"
+   ],
+   "nota": "Simulación de su propio carrito (26 y 27 de diciembre de 2026) en Miraflores, Cercado de Lima, Arequipa y Cusco. En otros lugares no se ha comprobado. Cambia según el vendedor: «precio» es el más alto visto y «precioMin» el más bajo. A Iquitos algunos vendedores no entregan."
+  },
+  "metro": {
+   "origen": "estimado",
+   "fuente": "https://www.metro.pe/",
+   "revisado": "2026-12-27",
+   "moneda": "PEN",
+   "reglas": [
+    {
+     "zona": [
+      "150101"
+     ],
+     "precio": 790
+    }
+   ],
+   "gratisDesde": null,
+   "recojo": [
+    "1501"
+   ],
+   "nota": "Simulación de su propio carrito (26 y 27 de diciembre de 2026) en Miraflores, Cercado de Lima, Arequipa y Cusco. En otros lugares no se ha comprobado. Solo entregó en el Cercado de Lima: no en Miraflores, San Borja, Arequipa ni Cusco. Por eso, para la provincia de Lima, es orientativo."
+  },
+  "shopstar": {
+   "origen": "estimado",
+   "fuente": "https://www.shopstar.pe/",
+   "revisado": "2026-12-27",
+   "moneda": "PEN",
+   "reglas": [
+    {
+     "zona": [
+      "150101",
+      "150122"
+     ],
+     "precio": 1378,
+     "precioMin": 886
+    },
+    {
+     "zona": [
+      "040101"
+     ],
+     "precio": 2643,
+     "precioMin": 1690
+    },
+    {
+     "zona": [
+      "080101"
+     ],
+     "precio": 3857,
+     "precioMin": 2445
+    }
+   ],
+   "gratisDesde": null,
+   "recojo": [],
+   "nota": "Simulación de su propio carrito (26 y 27 de diciembre de 2026) en Miraflores, Cercado de Lima, Arequipa y Cusco. En otros lugares no se ha comprobado. Cambia según el vendedor: «precio» es el más alto de dos vendedores y «precioMin» el más bajo."
+  },
+  "supermegapop": {
+   "origen": "tienda",
+   "fuente": "https://www.supermegapop.pe/tiempo-y-costo-de-envio/",
+   "revisado": "2026-12-27",
+   "moneda": "PEN",
+   "reglas": [
+    {
+     "zona": [
+      "1501"
+     ],
+     "precio": 690,
+     "dias": [
+      2,
+      4
+     ]
+    },
+    {
+     "zona": [
+      "*"
+     ],
+     "precio": 1290,
+     "dias": [
+      2,
+      5
+     ]
+    }
+   ],
+   "gratisDesde": 9900,
+   "recojo": [
+    "1501"
+   ]
+  },
+  "nekostore": {
+   "origen": "tienda",
+   "fuente": "https://nekostore.pe/politica-de-envios/",
+   "revisado": "2026-12-27",
+   "moneda": "PEN",
+   "reglas": [
+    {
+     "zona": [
+      "*"
+     ],
+     "precio": 1000
+    }
+   ],
+   "gratisDesde": 8000,
+   "recojo": [
+    "1501"
+   ],
+   "nota": "En provincias se recoge en agencia."
+  },
+  "ludusmagnus": {
+   "origen": "tienda",
+   "fuente": "https://ludusmagnusperu.com/terminos-y-condiciones/",
+   "revisado": "2026-12-27",
+   "moneda": "PEN",
+   "reglas": [
+    {
+     "zona": [
+      "1501"
+     ],
+     "precio": 1200
+    },
+    {
+     "zona": [
+      "*"
+     ],
+     "precio": 1600
+    }
+   ],
+   "gratisDesde": 200000,
+   "recojo": [],
+   "nota": "Gratis desde S/ 1000 según sus términos y desde S/ 2000 según su cabecera: se usa el importe prudente."
+  },
+  "toysmaster": {
+   "origen": "tienda",
+   "fuente": "https://www.toysmaster.pe/pages/politicadeenvios",
+   "revisado": "2026-12-27",
+   "moneda": "PEN",
+   "reglas": [
+    {
+     "zona": [
+      "1501"
+     ],
+     "precio": 1000
+    },
+    {
+     "zona": [
+      "*"
+     ],
+     "precio": 1500
+    }
+   ],
+   "gratisDesde": null,
+   "recojo": [],
+   "nota": "Provincias, hasta 5 kg. Anuncia envío gratis desde S/ 179 como promoción: no se aplica porque puede haber terminado."
+  }
+ },
+ "estimado": {
+  "origen": "estimado",
+  "revisado": "2026-12-27",
+  "fuente": "https://www.rosylena.com/pages/politica-de-envios",
+  "fuentes": [
+   "https://www.rosylena.com/pages/politica-de-envios",
+   "https://www.lukipens.com/pages/costos-de-envio",
+   "https://peruvapea.com/politicas/envios"
+  ],
+  "nota": "Aproximación, no tarifa oficial: ningún operador publica una tabla por departamento. Sale de lo que cobran tres tiendas peruanas que envían desde Lima por Olva. Paquete pequeño (hasta 1 kg): de S/ 10 en Lima a S/ 18 en la selva y Puno. ETB, cajas y colecciones se cuentan como paquete de 1 a 2 kg (S/ 10 a S/ 25): es una suposición, no se han pesado.",
+  "porTipo": {
+   "etb": [
+    1000,
+    2500
+   ],
+   "kit": [
+    1000,
+    1800
+   ],
+   "coleccion": [
+    1000,
+    2500
+   ],
+   "bundle": [
+    1000,
+    1800
+   ],
+   "pokeball": [
+    1000,
+    1800
+   ],
+   "lata": [
+    1000,
+    1800
+   ],
+   "blister": [
+    1000,
+    1800
+   ],
+   "caja": [
+    1000,
+    2500
+   ],
+   "mazo": [
+    1000,
+    1800
+   ],
+   "sobre": [
+    1000,
+    1800
+   ],
+   "otro": [
+    1000,
+    1800
+   ]
+  },
+  "porDepartamento": {
+   "01": 1500,
+   "02": 1190,
+   "03": 1500,
+   "04": 1500,
+   "05": 1500,
+   "06": 1500,
+   "07": 1000,
+   "08": 1550,
+   "09": 1500,
+   "10": 1500,
+   "11": 1190,
+   "12": 1190,
+   "13": 1190,
+   "14": 1190,
+   "15": 1000,
+   "16": 1800,
+   "17": 1800,
+   "18": 1500,
+   "19": 1500,
+   "20": 1550,
+   "21": 1800,
+   "22": 1500,
+   "23": 1500,
+   "24": 1500,
+   "25": 1800
+  }
+ },
+ "impuestos": {
+  "revisado": "2026-12-27",
+  "fuente": "https://www.sunat.gob.pe/legislacion/oficiosAd/2026/2026-INF-077-340000.pdf",
+  "fuentes": [
+   "https://elperuano.pe/noticia/309603-compraras-en-black-friday-revisa-que-productos-necesitan-autorizacion-para-ingresar-al-peru",
+   "https://www.sunat.gob.pe/legislacion/oficiosAd/2026/2026-INF-077-340000.pdf",
+   "https://www.sunat.gob.pe/orientacionaduanera/importaFacil/preguntasFrecuentes.pdf"
+  ],
+  "moneda": "USD",
+  "tramos": [
+   {
+    "hasta": 200,
+    "arancel": 0,
+    "igv": 0
+   },
+   {
+    "hasta": 2000,
+    "arancel": 0.04,
+    "igv": 0.18
+   }
+  ],
+  "nota": "El tramo se elige por el valor del producto sin flete (FOB) y por envío: varios paquetes en el mismo envío se suman. «igv» incluye el IPM (18 % en total) y se aplica sobre producto + flete + seguro + arancel: 22,72 % en conjunto. Más de US$ 2000: no se calcula. El courier puede cobrar un cargo aparte."
+ },
+ "sinTarifaExacta": {
+  "nota": "Publican solo un mínimo, un máximo o un dato sin confirmar: se usa la tabla orientativa.",
+  "tiendas": {
+   "kokostation": [
+    "«Desde S/ 9» a todo el Perú; el aviso de envío gratis desde S/ 139 es de marzo",
+    "https://kokostation.com/tarifas-de-envio/"
+   ],
+   "rumastore": [
+    "«Desde» S/ 9 en Lima y S/ 10 en provincias; gratis desde S/ 350",
+    "https://www.rumastore.shop/politica-de-envio-y-entrega"
+   ],
+   "playboardgame": [
+    "«Desde» S/ 12 en Lima y S/ 18 en provincias",
+    "https://playboardgamestore.com/pages/envios-y-devoluciones"
+   ],
+   "ferlegends": [
+    "«Desde» S/ 7,50 en Arequipa y S/ 10 en el resto",
+    "https://www.ferlegends.com/pages/preguntas-frecuentes"
+   ],
+   "gosu": [
+    "Gratis desde S/ 150; el resto se calcula al pagar",
+    "https://gosuaccessories.com/terms"
+   ],
+   "phantom": [
+    "Por lo general no supera S/ 25 en Lima ni S/ 120 en provincias",
+    "https://phantom.pe/preguntas-frecuentes"
+   ]
+  }
+ }
+}

@@ -1,0 +1,82 @@
+[
+ {
+  "productId": "500",
+  "productName": "Pokémon TCG Mega Evolution Booster Bundle",
+  "linkText": "pokemon-bundle",
+  "brand": "Pokémon",
+  "categories": [
+   "/Juguetería/Juegos de mesa/",
+   "/Juguetería/"
+  ],
+  "items": [
+   {
+    "itemId": "501",
+    "name": "Pokémon TCG Mega Evolution Booster Bundle",
+    "ean": "0196214108783",
+    "images": [
+     {
+      "imageUrl": "https://img.example/1.jpg"
+     }
+    ],
+    "sellers": [
+     {
+      "sellerId": "1",
+      "sellerName": "Principal",
+      "commertialOffer": {
+       "Price": 0,
+       "ListPrice": 0,
+       "IsAvailable": false,
+       "AvailableQuantity": 0
+      }
+     },
+     {
+      "sellerId": "77",
+      "sellerName": "Vendedor Externo",
+      "commertialOffer": {
+       "Price": 189.9,
+       "ListPrice": 219.9,
+       "IsAvailable": true,
+       "AvailableQuantity": 3
+      }
+     },
+     {
+      "sellerId": "78",
+      "sellerName": "Otro",
+      "commertialOffer": {
+       "Price": 199.9,
+       "ListPrice": 199.9,
+       "IsAvailable": true,
+       "AvailableQuantity": 3
+      }
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "productId": "600",
+  "productName": "Agotado",
+  "linkText": "agotado",
+  "categories": [],
+  "items": [
+   {
+    "itemId": "601",
+    "name": "Agotado",
+    "ean": "",
+    "images": [],
+    "sellers": [
+     {
+      "sellerId": "1",
+      "sellerName": "Principal",
+      "commertialOffer": {
+       "Price": 0,
+       "ListPrice": 0,
+       "IsAvailable": false,
+       "AvailableQuantity": 0
+      }
+     }
+    ]
+   }
+  ]
+ }
+]
