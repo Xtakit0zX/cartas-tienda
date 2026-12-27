@@ -36,6 +36,12 @@ def casos():
     return json.loads((AQUI / "titulos.json").read_text("utf-8"))["titulos"]
 
 
+class Cartuchera(unittest.TestCase):
+    def test_pencil_case_no_es_caja_de_varias(self):
+        p, _, _ = resolver(oferta("Pokemon TCG Back to School Pencil Case 2030 2 sobres", categorias=["Pokémon"]))
+        self.assertEqual([None], [x.get("envase") for x in p])
+
+
 class Titulos(unittest.TestCase):
     def test_titulos_reales(self):
         cs = casos()
@@ -154,6 +160,32 @@ class Reglas(unittest.TestCase):
         productos, ofertas, _ = emparejar.resolver([oferta("Pokémon TCG: Sobre Individual 30th Celebration ESPAÑOL", "retroshop:4298:0", precio=3000)], MAESTRO, CONFIG)
         self.assertTrue(productos[0]["suelto"])
         self.assertIsNone(ofertas[0]["idioma"])
+
+    def test_japones(self):
+        cat = {f"tp{p[0]}": g["cat"] for g in MAESTRO.grupos.values() for p in g["p"]}
+        caja = lambda n: "tp" + self.id(n + " Booster Box")
+        for t, precio, nombre in (
+                ("TCG MEGA Storm Emerald Box Japones", 62900, "Storm Emeralda"), ("Storm Emerald (M6) Booster Box Japonés - Pokémon TCG - Mega Rayquaza ex", 69900, "Storm Emeralda"),
+                ("Pokémon TCG - Caja Sellada Japonesa M4 Ninja Spinner (Giro Ninja) - 30 Sobres", 49900, "Ninja Spinner"), ("TCG Pokemon Box Mega Dream Ex – Idioma Japonés", 25000, "Mega Dream ex"),
+                ("Pokemon TCG – Supercharged Breaker – Booster Box Japones", 44900, "Super Electric Breaker"), ("Pokemon Card Night Wanderer Booster Japanese Shrink", 42900, "Night Wanderer"),
+                ("Pokemon TCG Mask of Change sv6 Twilight Masquerade Booster Box En Japones", 29900, "Transformation Mask"), ("POKEMON TCG ack Ancient Roar Box JAPONES", 21900, "Ancient Roar")):
+            self.assertEqual(uno(t, precio=precio), (caja(nombre), "ja"), t)
+        self.assertEqual(uno("Pokemon TCG deck Build Box Obsidian Flame Japones", precio=19900)[0], "tp" + self.id("Ruler of the Black Flame Deck Build Box"))
+        for t in ("Pokemon TCG Japones Card File Set", "Pokemon TCG Starter Deck 100 Japanese", "Pokemon TCG Storm Emerald Deck Build Box Japones", "Pokemon TCG White Flare Card File Box Japones",
+                  "Pokemon TCG Storm Emerald Booster Box Case Japones", "Pokemon TCG Ninja Spinner Box 6 unidades Japones", "Pokemon TCG Mask of Change sv6 Twilight Masquerade En Japones",
+                  "Pokemon TCG Pitch Black Booster Box JP Ingles", "Pokemon TCG World Championship 2025 JP Raging Bolt Ingles", "Pokemon TCG Storm Emerald Booster Box", "Pokemon TCG Storm Emerald Booster Box Korean"):
+            self.assertEqual(uno(t, precio=50000)[0], "suelto", t)
+        # el mismo nombre en las dos categorías: cada idioma con su ficha
+        for t, c in (("Pokemon TCG Black Bolt Booster Pack Japones", 85), ("Pokemon TCG Black Bolt Booster Pack Ingles", 3), ("Pokemon TCG Black Bolt Booster Pack Español", 3)):
+            self.assertEqual(cat.get(uno(t, precio=1900)[0]), c, t)
+
+    def test_idioma_deducido(self):
+        self.assertEqual(uno("Pokemon TCG Storm Emerald Booster Box", precio=60000, gtin=["4521329431932"]), (f"tp{self.id('Storm Emeralda Booster Box')}", "ja"))
+        for t, i in (("TCG: DOMINIO DELTA - CAJA DE ENTRENADOR", "es"), ("Pokemon TCG Dominio Delta Elite Trainer Box Ingles", "en"), ("Pokemon TCG: Brecha Paradójica (Paradox Rift)", None),
+                     ("Caja de Entrenador Élite Pokémon TCG: Celebración 30.º Aniversario", None), ("Pokemon TCG Delta Reign Elite Trainer Box", None), ("Pokemon TCG Escarlata y Púrpura Elite Trainer Box", None),
+                     ("Pokemon TCG Mega Forces Tin – Español / Ingles - Idioma: Ingles", "en"), ("Pokemon TCG Mega Forces Tin – Español / Ingles - Idioma: Español", "es")):
+            self.assertEqual(uno(t, precio=20000)[1], i, t)
+        self.assertEqual(uno("Pokemon TCG Dominio Delta Elite Trainer Box", idioma="en", precio=20000)[1], "en")  # manda lo que declare la tienda
 
     def test_datos_del_producto(self):
         p = resolver(oferta("Pokemon TCG Deck Lycanroc V Ingles", precio=5900))[0][0]

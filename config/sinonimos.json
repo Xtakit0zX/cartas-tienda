@@ -63,6 +63,7 @@
   "black white"
  ],
  "sets": {
+  "supercharged breaker": "super electric breaker",
   "scarlet violet": "scarlet violet",
   "sword shield": "sword shield",
   "sun moon": "sun moon",
@@ -404,6 +405,8 @@
   "ja": [
    "japones",
    "japonesa",
+   "japoneses",
+   "japonesas",
    "japanes",
    "japanese",
    "jap",
@@ -824,7 +827,10 @@
   "championships": "championship",
   "caja de refuerzo": "@caja",
   "deluxe battle": "@mazo deluxe battle",
-  "special mega gallade": "special @coleccion mega gallade",
+  "special mega gallade": "special @set mega gallade",
+  "ack": "pack",
+  "giro ninja": "%",
+  "completa": "%",
   "mega moonlit con mega gengar": "@lata mega moonlit mega gengar",
   "collection mythical": "mythical @coleccion",
   "mythical collection": "mythical @coleccion",

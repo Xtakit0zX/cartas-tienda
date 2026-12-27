@@ -101,6 +101,15 @@ La aplicación sigue mostrando los últimos datos, con su fecha, aunque esto se 
 
 Pokémon es marca de sus dueños. Este proyecto no tiene relación con ellos ni con las tiendas.
 
+## Precios de antes
+
+- `estado/ref/`: precio de mercado en Estados Unidos (USD) de cada producto, en inglés y en japonés. `base.json.xz` es la
+  carga inicial, desde febrero de 2024 y con un hueco entre septiembre de 2024 y diciembre de 2025; después hay un archivo por día. Se publica en `v1/ref/`.
+- `historico/pe.jsonl`: precios que tiendas peruanas mostraban antes, sacados de copias públicas (Internet Archive y Common
+  Crawl). Se publican aparte, como `previo`, con su fecha, tienda y fuente. Si el archivo no existe, no pasa nada.
+
+Son solo datos encontrados: los días sin dato quedan vacíos.
+
 ## Límites
 
 GitHub Pages admite 1 GB por sitio y 100 GB de tráfico al mes, y no permite usarlo para un negocio en línea.

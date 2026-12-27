@@ -29,6 +29,7 @@ _PLANTILLAS = [(re.compile(a.replace("#", _VARIOS)), b) for a, b in (
     (r"# Premium Figure Collection", "Colección Premium con figura: {}"), (r"# Special Illustration Collection", "Colección Ilustración Especial: {}"),
     (r"V Battle Deck \[#\]", "Mazo de Combate V: {}"), (r"ex Battle Deck \[#\]", "Mazo de Combate ex: {}"), (r"Mega Battle Deck \(#\)", "Mazo de Combate Mega: {}"),
     (r"League Battle Deck \[#\]", "Mazo Combate de Liga: {}"), (r"Deluxe Battle Deck \[#\]", "Mazo de Combate Deluxe: {}"))]
+_OTRA_CAJA = {"build", "file", "deck", "starter", "special", "deluxe", "half", "gym", "premium", "case", "display"}
 _CONTENEDOR = {"@pc", "@display", "@case", "@set", "@coleccion", "@pokeball", "@sleeved"}
 
 
@@ -83,6 +84,9 @@ class Emparejador:
         self.titulos, self.tipo_de = e["titulos"]["por"], e["tipos"]["por"]
         self.ambiguos, self.nunca_unir = self.tipos["ambiguos"], set(self.tipos["nuncaUnir"])
         self.indice, self.gtin, self.fichas, self.codigos, self.abr = {}, {}, {}, {}, {}
+        self.en_japones = {f"#{a}": f"#{b}" for a, b in e["japones"]["por"].items()}
+        self.sets_ja = set()
+        self.nombres_es = _Frases(n for i, g in maestro.grupos.items() if g["cat"] == 3 and (n := self._nombre_es(i)))
         self.personajes = set()  # palabras que en la referencia van entre corchetes
         for i, g in maestro.grupos.items():
             n = nombre_set(g["nombre"])
@@ -98,12 +102,23 @@ class Emparejador:
                 L = self.lector.lee(p[1])
                 ficha = dict(id=p[0], nombre=p[1], gtin=p[2], sobres=self.sobres_de.get(f"tp{p[0]}", p[3]), sale=p[4] if len(p) > 4 else None, grupo=i, cat=g["cat"], L=L, set=comun)
                 self.fichas[p[0]] = ficha
+                if g["cat"] == 85:
+                    self.sets_ja |= L.sets
                 self.indice.setdefault((g["cat"], L.claves), []).append(ficha)
                 self.personajes |= self._propias(self.lector.lee(" ".join(_CON_NOMBRE.findall(p[1]))).resto)
                 for x in re.findall(r"[\[(]([^\[\]()]{1,80})[\])]", p[1]):
                     self.personajes |= self._propias(self.lector.lee(x).resto)
                 for x in p[2]:
                     self.gtin.setdefault(x, []).append(ficha)
+
+    def _nombre_es(self, grupo):
+        """«Dominio Delta»: nombre propio de la edición en español. Ni series ni una sola palabra; el 30.º aniversario se escribe así también en las inglesas."""
+        n = nombre_set(self.m.grupos[grupo]["nombre"])
+        es = self.m.set_de(grupo)[1]
+        if not n or not es or len(texto.palabras(es)) < 2 or texto.palabras(es) == texto.palabras(n):
+            return None
+        sets = self.lector.lee(n).sets
+        return es if len(sets) == 1 and not sets & (self.lector.series | {"#30th celebration"}) else None
 
     # --- descarte ---
     def trae_sobres(self, L, w):
@@ -172,18 +187,33 @@ class Emparejador:
         if o["tienda"] in self.por_direccion and (m := re.findall(r"-(ing|en|esp|es)(?=[-/]|\Z)", str(o.get("url") or "").lower())):
             return "en" if m[-1] in ("ing", "en") else "es"  # la cadena recortó el título, no la dirección
         de = {i for c in o.get("categorias") or [] for i in self.lector.lee(c).idiomas}
-        return de.pop() if len(de) == 1 else None
+        if len(de) == 1:
+            return de.pop()
+        pre = {str(g).lstrip("0")[:2] for g in o.get("gtin") or [] if texto.gtin14(g) and len(str(g).lstrip("0")) == 13}
+        if pre and pre <= {"45", "49"}:  # prefijo de Japón en el código de barras
+            return "ja"
+        w = texto.palabras(o["titulo"])
+        if not de and self.nombres_es.busca(w):
+            nombres = {" ".join(w[i:i + n]) for i, n in self.nombres_es.busca(w)}
+            resto = " ".join(w)
+            for n in nombres:
+                resto = resto.replace(n, " ")
+            if not self.lector.lee(resto).sets - self.lector.series:  # «Brecha Paradójica (Paradox Rift)» no lo aclara
+                return "es"
+        return None
 
     def _claves(self, L, cat):
         """Completa la colección con su código (`SV08`) y quita la abreviatura; None si se contradicen."""
         sets = set(L.sets)
+        if cat == 85:  # «Mask of Change sv6 Twilight Masquerade en japonés»: manda el nombre japonés
+            sets = sets & self.sets_ja or {self.en_japones.get(s, s) for s in sets}
         for c in L.codigos:
             de = self.codigos.get((cat, c), set())
             if len(de) != 1 or sets and not de <= sets:
                 return None, None
             sets |= de
         fuera = {a for s in sets for a in self.abr.get((cat, s), ())}
-        return frozenset((L.claves - fuera) | sets), frozenset(sets)
+        return frozenset((L.claves - L.sets - fuera) | sets), frozenset(sets)
 
     def _sobres(self, f):
         if f["sobres"] or f["L"].sobres:
@@ -289,6 +319,18 @@ class Emparejador:
         return sum(f["cat"] == cat and L.claves < f["L"].claves and not f["L"].tipos & {"@case", "@display", "@set"}
                    for f in self.fichas.values()) < 2
 
+    def _caja_japonesa(self, L, sets):
+        """La única caja de sobres de esa colección japonesa, si el título habla de una caja y no nombra otro producto."""
+        if len(sets) != 1 or not L.tipos <= {"@caja", "@sobre", "@sobres"}:
+            return []
+        sobra = L.resto - {"mega", "box", "pack", "ex", "shrink"}
+        de_ahi = [f for f in self.fichas.values() if f["cat"] == 85 and f["set"] in sets]
+        if sobra & _OTRA_CAJA or sobra - self.personajes or any(sobra & f["L"].resto for f in de_ahi):
+            return []
+        if not ("@caja" in L.tipos or L.resto & {"box", "shrink"}):
+            return []
+        return self.indice.get((85, frozenset(sets | {"@caja"})), [])
+
     def busca(self, o, L, idioma):
         """(ficha, certeza, None) o (None, None, motivo, candidatos)."""
         titulo = titulo_elegido(o["titulo"])
@@ -297,6 +339,8 @@ class Emparejador:
             return nada("clase que nunca se une sola")
         if idioma == "otro":
             return nada("idioma sin referencia")
+        if "ja" in L.idiomas and len(L.idiomas) > 1:
+            return nada("mezcla japonés con otro idioma")
         cat = 85 if idioma == "ja" else 3
         claves, sets = self._claves(L, cat)
         if claves is None:
@@ -313,6 +357,8 @@ class Emparejador:
         por_gtin = debil = False
         if not c and cat == 85 and sets and L.resto <= {"mega", "box", "pack"} and "box" in L.resto and not L.tipos:  # «Cyber Judge Box Japonés»
             c, debil = self.indice.get((cat, sets | {"@caja"}), []), True
+        if not c and cat == 85 and sets:
+            c, debil = self._caja_japonesa(L, sets), True
         if not c and cat == 3 and "mega" in L.resto and sets - self.lector.series and L.tipos:  # «Mega Delta Reign ETB»
             c = [f for f in self.indice.get((cat, claves - {"mega"}), []) if not self._propias(L.resto - {"mega"})]
         if not c and duenos and sets:
@@ -352,7 +398,7 @@ class Emparejador:
         if duenos and f not in duenos:
             return nada("el código de barras es de otro producto", [f, *duenos])
         # las cajas japonesas traen 10, 15, 20 o 30 según la colección, y la referencia no lo dice
-        caja_ja = cat == 85 and "@caja" in L.tipos and self._sobres(f) is None and L.sobres in (10, 15, 20, 30)
+        caja_ja = cat == 85 and "@caja" in f["L"].tipos and self._sobres(f) is None and L.sobres in (10, 15, 20, 30)
         if L.sobres is not None and not caja_ja and L.sobres != self._sobres(f):
             return nada("la cantidad de sobres no cuadra", c)
         raro = self._precio_raro(o, f, idioma, debil)
@@ -404,7 +450,7 @@ class Emparejador:
              "set": sid, "setEs": ses, "salida": f["sale"] or (g["dia"] if dia_uno else None), "sobres": f["sobres"]}
         if t["id"] == "sobre" and (L.tipos <= {"@sobre", "@sleeved"} or f"tp{f['id']}" in self.tipo_de) and f"tp{f['id']}" not in self.sobres_de:
             p["sobres"] = 1
-        envase = next((e for e in ("case", "display", "set") if "@" + e in L.tipos), None)
+        envase = next((e for e in ("case", "display", "set") if "@" + e in L.tipos and not (e == "case" and "pencil" in L.claves)), None)  # «Pencil Case» es una cartuchera
         if envase:
             p["envase"] = envase
         if f["gtin"]:
@@ -417,7 +463,7 @@ class Emparejador:
         comun = self.titulo_basta(o, L, idioma, motivo)
         p = {"id": id_por_titulo(L, self.tipo(L, o["titulo"])["id"], idioma) if comun else id_suelto(o["id"]), "nombre": o["titulo"][:200], "es": None, "tipo": self.tipo(L, o["titulo"])["id"], "set": None, "setEs": None,
              "salida": None, "sobres": L.sobres if L.sobres and 0 < L.sobres <= 720 else None, "suelto": True}
-        envase = next((e for e in ("case", "display") if "@" + e in L.tipos), None)
+        envase = next((e for e in ("case", "display") if "@" + e in L.tipos and not (e == "case" and "pencil" in L.claves)), None)
         if envase:
             p["envase"] = envase
         _, sets = self._claves(L, cat)

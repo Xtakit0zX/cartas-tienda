@@ -152,7 +152,7 @@ def revisa(productos, ofertas, tiendas):
             raise ValueError(f"oferta incoherente: {o['id']}")
 
 
-def publica(destino, paises, generado):
+def publica(destino, paises, generado, ref=None):
     """`paises`: [{id, nombre, moneda, zona, desde, version, tiendas, productos, ofertas, hist, reglas, lugares}]."""
     destino = Path(destino)
     nuevo = destino.with_name(destino.name + ".nuevo")
@@ -166,6 +166,8 @@ def publica(destino, paises, generado):
             escribe(raiz / "hist" / f"{k}.json", h)
         escribe(raiz / "reglas.json", p["reglas"])
         escribe(raiz / "lugares.json", p["lugares"])
+    for k, r in (ref or {}).items():
+        escribe(nuevo / "v1" / "ref" / f"{k}.json", r)
     escribe(nuevo / "v1" / "indice.json", {"formato": FORMATO, "generado": generado, "paises": [
         {k: p[k] for k in ("id", "nombre", "moneda", "zona", "desde", "version")} for p in paises]})
     (nuevo / "index.html").write_text(PORTADA, "utf-8")

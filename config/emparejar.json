@@ -2,6 +2,8 @@
  "formato": 1,
  "nota": "fijos: {\"tienda:producto:variante\": \"tp593355\"} une; null la deja suelta; \"descartar\" la quita.",
  "fijos": {
+    "falabella:155882137:155882138": "tp696638",
+    "ripley:PMP20001569692:9355754": "tp696638",
   "carddex:prismatic-super-premium:0": "tp622770",
   "ripley:PMP20001883981:10833493": "descartar",
   "ludusmagnus:4266:0": "tp738951",
@@ -52,10 +54,13 @@
   ]
  },
  "idiomas": {
-  "nota": "La tienda se contradice: título en un idioma y descripción en otro.",
+  "nota": "null: la tienda se contradice (título en un idioma y descripción en otro). ja: la foto muestra la caja japonesa y el título no lo dice.",
   "por": {
    "retroshop:4298:0": null,
-   "okamidex:23781:0": null
+   "okamidex:23781:0": null,
+   "ripley:PMP20001883987:10831648": "ja",
+   "ripley:PMP20001692919:10885800": "ja",
+   "ripley:PMP20001691598:10906690": "ja"
   }
  },
  "titulos": {
@@ -69,6 +74,12 @@
   "por": {
    "tp505945": "sobre",
    "tp579930": "sobre"
+  }
+ },
+ "japones": {
+  "nota": "Nombre occidental de una colección que en Japón salió con otro nombre: solo vale si la oferta dice que es japonesa.",
+  "por": {
+   "obsidian flames": "ruler of the black flame"
   }
  },
  "idiomaEnDireccion": [

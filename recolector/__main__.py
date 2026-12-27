@@ -15,7 +15,7 @@ from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime, timezone
 from pathlib import Path
 
-from . import emparejar, maestro
+from . import emparejar, maestro, previo, referencia
 from .adaptadores import ADAPTADORES, vtex
 from .historial import DIAS_OCULTA, DIAS_RETIRO, anota, anota_dia
 from .modelo import a_dia, de_dia, dominios, hoy_en, limpio, revisar_tiendas, validar
@@ -148,7 +148,8 @@ def corre_pais(pais, datos, config, estado, solo, hace_red, red_maestro, hoy, di
     ofertas = {i: o for i, o in ofertas.items() if vigente(o, hoy)}
     internas = ("visto", "fuera")
     crudas = [{k: v for k, v in o.items() if k not in internas} for o in [*ofertas.values(), *manuales]]
-    productos, resueltas, dudas = emparejar.resolver(crudas, maestro.cargar(red_maestro, estado), config)
+    m = maestro.cargar(red_maestro, estado)
+    productos, resueltas, dudas = emparejar.resolver(crudas, m, config)
 
     por_id = {**{o["id"]: o for o in manuales}, **ofertas}
     finales, cuantas = [], {}
@@ -201,12 +202,16 @@ def corre_pais(pais, datos, config, estado, solo, hace_red, red_maestro, hoy, di
     usados = {o["p"] for o in visibles}
     productos = [p for p in productos if p["id"] in usados]
     dice(f"{pais}: {len(productos)} productos, {len(visibles)} ofertas ({len(finales) - len(visibles)} repetidas entre tiendas), {len(dudas)} dudas, versión {version}")
-    return {"id": pais, "salud": salud, "historia": historia, "dudas": dudas,
+    hist = historiales(visibles, historia, todas, datos["moneda"], dia)
+    antiguos, nota = previo.puntos(config.parent / "historico" / f"{pais}.jsonl", todas, visibles, m, config, datos["moneda"], dia)
+    if nota:
+        dice(nota)
+    return {"id": pais, "salud": salud, "historia": historia, "dudas": dudas, "maestro": m,
             "ofertas": {o["id"]: ofertas[o["id"]] for o in finales if o["id"] in ofertas},
             "publica": {**datos, "id": pais, "desde": de_dia(desde), "version": version, "reglas": reglas, "lugares": lugares,
                         "tiendas": [tienda_publica(t, tiendas_salud, reglas.get("envios", {}), hoy) for t in todas],
                         "productos": productos, "ofertas": [oferta_publica(o) for o in visibles],
-                        "hist": historiales(visibles, historia, todas, datos["moneda"], dia)}}
+                        "hist": previo.une(hist, antiguos, de_dia(desde))}}
 
 
 def resumen(filas, cuantas, dice):
@@ -233,6 +238,7 @@ def principal(argumentos=None):
         shutil.rmtree(config, ignore_errors=True)
         shutil.copytree(RAIZ / "config", config)
         shutil.copytree(MUESTRAS / "config", config, dirs_exist_ok=True)
+        shutil.copytree(MUESTRAS / "historico", base / "historico", dirs_exist_ok=True)
     base = base or RAIZ
     estado = base / "estado"
     if base != RAIZ and not estado.exists() and not a.sin_red and (RAIZ / "estado").exists():
@@ -250,7 +256,10 @@ def principal(argumentos=None):
               for i, d in lee(config / "paises.json").items()]
     listo = all(h["publica"] for h in hechos)
     if listo:  # primero se publica: si algo no cuadra, el estado anterior queda intacto
-        publica(base / "publico", [h["publica"] for h in hechos], f"{ahora:%Y-%m-%dT%H:%M:%SZ}")
+        m = hechos[-1]["maestro"]
+        if m and not a.tienda and not a.sin_red:
+            referencia.actualiza(estado, m, red_maestro, dice)
+        publica(base / "publico", [h["publica"] for h in hechos], f"{ahora:%Y-%m-%dT%H:%M:%SZ}", referencia.publicas(estado, m) if m else None)
         for h in hechos:
             escribe(estado / h["id"] / "ofertas.json", {"formato": 1, "ofertas": h["ofertas"]}, renglones=True)
             escribe(estado / h["id"] / "historial.json", h["historia"], renglones=True)
